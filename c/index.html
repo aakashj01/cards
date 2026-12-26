@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A card for you</title>
+<meta name="description" content="Tap to open your card.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="A card for you">
+<meta property="og:description" content="Tap to open it.">
+<meta property="og:image" content="https://aakashj01.github.io/cards/preview.png">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Shrikhand&family=Chango&family=Pacifico&family=Great+Vibes&family=Abril+Fatface&family=Limelight&family=Fredoka:wght@600&family=Caveat+Brush&family=Bungee&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Caveat:wght@600&family=Kalam&family=Patrick+Hand&family=Homemade+Apple&family=Nunito:wght@600&display=swap">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body class="playing">
+<div id="app"><main id="stage">
+ <canvas id="gl" tabindex="0" role="img" aria-label="Your 3D pop-up card. Tap to open it, drag to turn it, pinch to zoom."></canvas>
+ <div id="fail">Your card is on its way…</div>
+ <div id="play" hidden><p id="hint" aria-live="polite"></p><div id="acts"></div></div>
+</main></div>
+<script src="../three.min.js"></script>
+<script src="../art.js?v=2"></script>
+<script src="../card.js?v=2"></script>
+<script>
+{const c=decode(location.hash);
+if(c){S=c;guest=true;begin();build();play();fonts()}
+else $('fail').textContent='This card’s link is missing a piece. Ask for it to be sent again, and open the whole link.';
+addEventListener('hashchange',()=>location.reload())}
+</script>
+</body>
+</html>

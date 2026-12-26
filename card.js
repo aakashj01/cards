@@ -1,4 +1,5 @@
-{
+/* The card itself: what it holds, how it is drawn, folded, lit, played and turned into a link.
+   Shared by the maker (index.html) and the page a receiver opens (c/index.html). */
 const $=i=>document.getElementById(i),T3=THREE;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -20,20 +21,22 @@ let S=def();
 const theme=()=>THEMES.find(t=>t.id===S.theme)||THEMES[0];
 const pal=()=>{const b=PALETTES[S.pal]||PALETTES[0],o={};for(const[k]of ROLES)o[k]=b[k];o.desk=deskFrom(b);if(S.cols)ROLES.forEach(([k],i)=>{if(S.cols[i])o[k]=S.cols[i]});return o};
 
-/* ================= card <-> link ================= */
+/* ================= card <-> link =================
+   Links store list positions, so only ever add themes, colours, fonts and so on to the END of their lists. */
 const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const ix=(l,v)=>Math.max(0,l.findIndex(q=>(q.id??q[0])===v));
 function encode(){const u=[1,S.o==='a'?1:0,ix(THEMES,S.theme),ix(COVERS,S.cover),S.pal,S.tf,S.mf,ix(FOIL,S.foil),ix(CONF,S.conf),ix(LIGHT,S.light),ix(TUNE,S.tune)];
  const s=[u.map(n=>n.toString(36)).join(''),S.cols?S.cols.map(c=>c?c.slice(1):'').join(','):'',S.to,S.from,S.title,S.inside,S.msg,S.greet,S.sign,S.num].join('\u001f');
- let n=1n;for(const b of new TextEncoder().encode(s))n=n*256n+BigInt(b);let o='';while(n>0n){o=B62[Number(n%62n)]+o;n/=62n}return'card-'+o}
-function decode(h){try{const m=/^#?card-([0-9A-Za-z]{8,4000})$/.exec(h);if(!m)return null;let n=0n;for(const c of m[1])n=n*62n+BigInt(B62.indexOf(c));const by=[];while(n>1n){by.unshift(Number(n%256n));n/=256n}
+ let n=1n;for(const b of new TextEncoder().encode(s))n=n*256n+BigInt(b);let o='';while(n>0n){o=B62[Number(n%62n)]+o;n/=62n}return o}
+function decode(h){try{const m=/^#?(?:[a-z0-9-]*-)?([0-9A-Za-z]{8,4000})$/.exec(h);if(!m)return null;let n=0n;for(const c of m[1])n=n*62n+BigInt(B62.indexOf(c));const by=[];while(n>1n){by.unshift(Number(n%256n));n/=256n}
  const f=new TextDecoder().decode(new Uint8Array(by)).split('\u001f');if(f.length!==10)return null;const u=[...f[0]].map(c=>parseInt(c,36));if(u[0]!==1)return null;const g=(l,i)=>{const q=l[u[i]]||l[0];return q.id??q[0]};
  return clean({o:u[1]?'a':'b',theme:g(THEMES,2),cover:g(COVERS,3),pal:u[4],tf:u[5],mf:u[6],foil:g(FOIL,7),conf:g(CONF,8),light:g(LIGHT,9),tune:g(TUNE,10),cols:f[1]?f[1].split(',').map(c=>c?'#'+c:''):null,to:f[2],from:f[3],title:f[4],inside:f[5],msg:f[6],greet:f[7],sign:f[8],num:f[9]})}catch{return null}}
 function clean(x){const d=def(),o={...d};if(!x||typeof x!=='object')return o;for(const k in d)if(typeof d[k]==='string'&&typeof x[k]==='string')o[k]=x[k].slice(0,400);
  o.o=x.o==='a'?'a':'b';const has=(l,k)=>{if(!l.some(q=>(q.id??q[0])===o[k]))o[k]=d[k]};has(THEMES,'theme');has(COVERS,'cover');has(FOIL,'foil');has(CONF,'conf');has(LIGHT,'light');has(TUNE,'tune');
  for(const[k,l]of[['pal',PALETTES],['tf',TF],['mf',MF]])o[k]=Number.isInteger(x[k])&&l[x[k]]?x[k]:0;
  o.cols=Array.isArray(x.cols)?ROLES.map((_,i)=>/^#[0-9a-f]{6}$/i.test(x.cols[i])?x.cols[i]:''):null;return o}
-const cardURL=()=>location.origin+location.pathname+'#'+encode();
+/* Every card gets its own address on the card page, never the maker's: .../c/#for-maya-<the whole card> */
+const cardURL=()=>{const who=S.to.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24);return new URL('c/',location.href.split('#')[0]).href+'#'+(who?'for-'+who+'-':'card-')+encode()};
 
 /* ================= lettering on canvases (y-up units) ================= */
 const fnt=(list,i,px)=>{const f=list[i];return`${f[2]||400} ${px}px "${f[0]}", Georgia, serif`};
@@ -138,19 +141,20 @@ const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 function pose(){const o=st.open,th=o*Math.PI/2,s=Math.sin(th),c=Math.cos(th),un=ease(cl((o-.3)/.7));front.rotation.x=th;
  for(const q of pops){if(q.strut){q.g.rotation.x=th;q.g.visible=o>.02;continue}q.g.position.set(q.x||0,q.d*c-q.off*s*0+q.y,q.d*s+q.off*c);if(q.h)q.g.userData.unfold(un)}
  flames.forEach(f=>f.visible=lit&&o>.6);
- const e=st.env;env.visible=e<.999;const fl=ease(cl(e/.35)),up=ease(cl((e-.3)/.35)),aw=ease(cl((e-.62)/.38));flap.rotation.x=-fl*Math.PI*.98;flap.position.z=.3-.42*fl;card.position.y=env.visible?up*(1-aw)*5.2:0;card.position.z=env.visible?aw*0+.05:0;env.position.set(0,-aw*17,-aw*1.5)}
+ const e=st.env;env.visible=e<.999;const fl=ease(cl(e/.35)),up=ease(cl((e-.3)/.35)),aw=ease(cl((e-.62)/.38));flap.rotation.x=-fl*Math.PI*.98;flap.position.z=.3-.42*cl(fl*2-1);card.position.y=env.visible?up*(1-aw)*5.2:0;card.position.z=env.visible?aw*0+.05:0;env.position.set(0,-aw*17,-aw*1.5)}
 const VIEWS={cover:{t:[0,3.5,0],yaw:-.2,pitch:.1,w:5.9,h:8.2},open:{t:[0,2.42,2.7],yaw:-.15,pitch:.62,w:7,h:10.1},letter:{t:[0,0,5.15],yaw:0,pitch:1.24,w:5.35,h:3.85},env:{t:[0,3.9,0],yaw:-.12,pitch:.08,w:6.8,h:10.4}};
 const now={t:[0,3,1],yaw:-.6,pitch:.4,w:7,h:10};
 function camera(dt){const v=VIEWS[st.view],k=calm?1:1-Math.exp(-dt*4.2);let moving=0;for(let i=0;i<3;i++){const d=v.t[i]-now.t[i];now.t[i]+=d*k;moving+=Math.abs(d)}for(const q of['w','h']){const d=v[q]-now[q];now[q]+=d*k;moving+=Math.abs(d)}
  for(const q of['yaw','pitch']){const d=v[q]+st[q]-now[q];now[q]+=d*k;moving+=Math.abs(d)}if(moving>.004)wake(120);
- const tan=Math.tan(cam.fov*Math.PI/360),dist=Math.max(now.h/2/tan,now.w/2/tan/cam.aspect)/st.zoom,pi=cl(now.pitch,-.05,1.5);cam.position.set(now.t[0]+Math.sin(now.yaw)*Math.cos(pi)*dist,now.t[1]+Math.sin(pi)*dist,now.t[2]+Math.cos(now.yaw)*Math.cos(pi)*dist);cam.lookAt(...now.t)}
+ aim()}
+function aim(){const tan=Math.tan(cam.fov*Math.PI/360),dist=Math.max(now.h/2/tan,now.w/2/tan/cam.aspect)/st.zoom,pi=cl(now.pitch,-.05,1.5);cam.position.set(now.t[0]+Math.sin(now.yaw)*Math.cos(pi)*dist,now.t[1]+Math.sin(pi)*dist,now.t[2]+Math.cos(now.yaw)*Math.cos(pi)*dist);cam.lookAt(...now.t)}
 function size(){const b=$('stage').getBoundingClientRect();if(film||!b.width)return;R3.setPixelRatio(Math.min(devicePixelRatio||1,2.5));R3.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;
  /* keep the card clear of the buttons */const top=mode==='edit'?52:20,bot=mode==='edit'?64:110;cam.setViewOffset(b.width,b.height+0,0,(bot-top)/2,b.width,b.height);VIEWS.pad=b.height/Math.max(80,b.height-top-bot);cam.updateProjectionMatrix();wake()}
-const baseCam=camera;
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;if(document.hidden&&!film)return;const flick=lit&&st.open>.6;if(t>busy&&!flick&&!film&&!tweens.length&&!bits.live)return;step(t,dt)}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;if(document.hidden||film)return;const flick=lit&&st.open>.6;if(t>busy&&!flick&&!tweens.length&&!bits.live)return;step(t,dt)}
 function step(t,dt){if(tweens.length){tweens=tweens.filter(w=>{const u=cl((t-w.t0)/w.ms);st[w.key]=w.from+(w.to-w.from)*w.fn(u);if(u>=1){w.res();return false}return true});pose()}
- flames.forEach((f,i)=>{if(f.visible)f.scale.set(1+Math.sin(t*.013+i*2)*.1,1+Math.sin(t*.017+i)*.13,1)});
- confetti(dt,t);puffs(dt);const z=st.zoom;st.zoom=z/(film?1.04:VIEWS.pad||1);baseCam(dt);st.zoom=z;R3.render(scene,cam)}
+ flicker(t);
+ confetti(dt,t);puffs(dt);const z=st.zoom;st.zoom=z/(VIEWS.pad||1);camera(dt);st.zoom=z;R3.render(scene,cam)}
+const flicker=t=>flames.forEach((f,i)=>{if(f.visible)f.scale.set(1+Math.sin(t*.013+i*2)*.1,1+Math.sin(t*.017+i)*.13,1)});
 
 /* ---- things that fall ---- */
 const MAX=190,bits={live:0,p:[]},bitM=new T3.MeshBasicMaterial({side:T3.DoubleSide});let bitMesh=null;const dum=new T3.Object3D();
@@ -159,9 +163,9 @@ function shape(kind){const s=new T3.Shape();if(kind==='hearts'){s.moveTo(0,-.12)
  else if(kind==='petals'){s.moveTo(0,-.12);s.bezierCurveTo(.12,-.03,.08,.1,0,.12);s.bezierCurveTo(-.08,.1,-.12,-.03,0,-.12)}
  else if(kind==='snow')s.absarc(0,0,.055,0,6.3);else{s.moveTo(-.055,-.09);s.lineTo(.055,-.09);s.lineTo(.055,.09);s.lineTo(-.055,.09)}return new T3.ShapeGeometry(s,6)}
 function clearBits(){if(bitMesh){scene.remove(bitMesh);bitMesh.geometry.dispose();bitMesh.dispose();bitMesh=null}bits.live=0;bits.p=[]}
-function burst(){clearBits();if(S.conf==='none'||calm)return;const p=pal(),k=S.conf,cs=(k==='snow'?['#ffffff',p.paper]:k==='petals'?[p.a,lt(p.a,.35),lt(p.a,.6)]:k==='hearts'?[p.a,p.b,lt(p.a,.4)]:k==='stars'?[p.b,p.paper,lt(p.b,.4)]:[p.a,p.b,p.c,p.paper]).map(col);
+function burst(rand=Math.random,always){clearBits();if(S.conf==='none'||calm&&!always)return;const p=pal(),k=S.conf,cs=(k==='snow'?['#ffffff',p.paper]:k==='petals'?[p.a,lt(p.a,.35),lt(p.a,.6)]:k==='hearts'?[p.a,p.b,lt(p.a,.4)]:k==='stars'?[p.b,p.paper,lt(p.b,.4)]:[p.a,p.b,p.c,p.paper]).map(col);
  bitMesh=new T3.InstancedMesh(shape(k),bitM,MAX);bitMesh.frustumCulled=false;const soft=k==='snow'||k==='petals';
- for(let i=0;i<MAX;i++){const a=Math.random()*6.28,v=1+Math.random()*3.2;bits.p.push(soft?{x:(Math.random()-.5)*9,y:6+Math.random()*9,z:-1+Math.random()*8,vx:0,vy:-.7-Math.random()*.6,vz:0}:{x:(Math.random()-.5)*2,y:1.2+Math.random(),z:1+Math.random()*2,vx:Math.cos(a)*v,vy:5+Math.random()*6.5,vz:Math.sin(a)*v+.6});Object.assign(bits.p[i],{r:Math.random()*6,s:(Math.random()-.5)*9,w:Math.random()*6,k:.8+Math.random()*.7,soft});bitMesh.setColorAt(i,cs[i%cs.length])}
+ for(let i=0;i<MAX;i++){const a=rand()*6.28,v=1+rand()*3.2;bits.p.push(soft?{x:(rand()-.5)*9,y:6+rand()*9,z:-1+rand()*8,vx:0,vy:-.7-rand()*.6,vz:0}:{x:(rand()-.5)*2,y:1.2+rand(),z:1+rand()*2,vx:Math.cos(a)*v,vy:5+rand()*6.5,vz:Math.sin(a)*v+.6});Object.assign(bits.p[i],{r:rand()*6,s:(rand()-.5)*9,w:rand()*6,k:.8+rand()*.7,soft});bitMesh.setColorAt(i,cs[i%cs.length])}
  scene.add(bitMesh);bits.live=1}
 function confetti(dt,t){if(!bits.live||!bitMesh)return;let alive=0;bits.p.forEach((b,i)=>{if(!b.rest){alive++;if(!b.soft){b.vy-=7.5*dt;b.vx*=1-1.1*dt;b.vz*=1-1.1*dt;if(b.vy<-1.7)b.vy=-1.7}b.x+=(b.vx+Math.sin(t*.002+b.w)*.35)*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.r+=b.s*dt;
    if(b.y<-.13){b.rest=1;b.y=-.13+i*.0002;if(Math.abs(b.x)<2.7&&b.z>-.3&&b.z<7.2)b.k=0}}
@@ -171,15 +175,16 @@ function puffs(dt){smoke=smoke.filter(s=>{s.l-=dt;s.m.position.y+=dt*.7;s.m.posi
 function blow(){lit=false;const v=new T3.Vector3();flames.forEach((f,i)=>{f.getWorldPosition(v);for(let k=0;k<3;k++){const m=new T3.Mesh(puffG,new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.4,depthWrite:false}));m.position.set(v.x,v.y+.1+k*.12,v.z+.05);scene.add(m);smoke.push({m,l:1.1+k*.25,o:i+k})}});pose();chime();burst();wake(4000)}
 
 /* ================= music box ================= */
-let ac=null,bus=null,tap=null,timer=0;
+let ac=null,bus=null;
 const N=(s)=>s.split(' ').map(q=>{const[n,d]=q.split(':');return[n,+(d||1)]});
 const TUNES={bday:[.42,N('G4:.75 G4:.25 A4 G4 C5 B4:2 G4:.75 G4:.25 A4 G4 D5 C5:2 G4:.75 G4:.25 G5 E5 C5 B4 A4:2 F5:.75 F5:.25 E5 C5 D5 C5:3')],canon:[.3,N('F5:2 E5:2 D5:2 C5:2 A4:2 G4:2 A4:2 C5:2 F5 A5 C6 A5 E5 G5 C6 G5 D5 F5 A5 F5 C5 E5 A5 E5 F5:4')],march:[.36,N('C5:1.5 F5:.75 F5:.25 F5:3 C5:1.5 G5:.75 E5:.25 F5:3 C5:1.5 F5:.75 A5:.25 A5:2 F5:.75 E5:.25 D5:1.5 E5:.5 F5:3')],joy:[.36,N('E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 E5:1.5 D5:.5 D5:2 E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5:1.5 C5:.5 C5:3')],elise:[.23,N('E5 D#5 E5 D#5 E5 B4 D5 C5 A4:3 C4 E4 A4 B4:3 E4 G#4 B4 C5:3 E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4:3 C4 E4 A4 B4:3 E4 C5 B4 A4:4')]};
 const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};const hz=n=>440*2**((SEMI[n[0]]+(n[1]==='#'?1:0)+(+n.at(-1)+1)*12-69)/12);
 function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();bus=ac.createGain();bus.gain.value=.5;bus.connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
-function ping(f,t,v=.3,out=bus){for(const[m,g,d]of[[1,1,1.5],[2.0,.32,.8],[4.1,.14,.3]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*g,t+.006);e.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(e).connect(out);o.start(t);o.stop(t+d+.05)}}
+function ping(f,t,v=.3,out=bus,ac=out.context){for(const[m,g,d]of[[1,1,1.5],[2.0,.32,.8],[4.1,.14,.3]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*g,t+.006);e.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(e).connect(out);o.start(t);o.stop(t+d+.05)}}
 let song=null;
 function hush(){if(song){const s=song;song=null;try{s.gain.setTargetAtTime(0,ac.currentTime,.08)}catch{}setTimeout(()=>s.disconnect(),600)}}
-function sing(id=S.tune){hush();if(id==='none'||!audio())return;song=ac.createGain();song.connect(bus);let t=ac.currentTime+.08;const[b,ns]=TUNES[id];for(const[n,d]of ns){const f=hz(n);ping(f*2,t,.24,song);if(d>=1)ping(f/2*1,t,.09,song);t+=d*b}}
+function sing(id=S.tune){hush();if(id==='none'||!audio())return;song=ac.createGain();song.connect(bus);score(song,id,ac.currentTime+.08)}
+function score(out,id,t){const[b,ns]=TUNES[id];for(const[n,d]of ns){const f=hz(n);ping(f*2,t,.24,out);if(d>=1)ping(f/2,t,.09,out);t+=d*b}return t}
 function chime(){if(!audio())return;['C5','E5','G5','C6'].forEach((n,i)=>ping(hz(n)*2,ac.currentTime+.03+i*.07,.16))}
 
 /* ================= view + gestures ================= */
@@ -203,71 +208,10 @@ async function next(){if(stage===0){stage=1;audio();hint('');tween('env',1,3000)
  else if(stage===2){if(lit&&st.view==='open'){blow();inside()}else flip()}}
 const flip=()=>{view(st.view==='letter'?'open':'letter');inside()};
 const inside=()=>hint(lit&&st.view==='open'?'Tap the cake to blow out the candles':'',[[st.view==='letter'?'See the pop-up':'Read the letter',flip,1],['Play again',play],...leave()]);
+/* the maker provides sync(); receivers never get a way to call stop() */
 function stop(){mode='edit';hush();document.body.classList.remove('playing');$('play').hidden=true;st.env=1;clearBits();lit=!!flames.length;tweens=[];pose();size();sync();view('open')}
 
-/* ================= picture and video ================= */
-let ready=null;const say=t=>{$('msg-status').textContent=t};
-const fname=x=>`${(S.o==='a'?'anniversary':'birthday')}-card${S.to.trim()?'-for-'+S.to.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,''):''}.${x}`;
-async function deliver(blob,name){const file=new File([blob],name,{type:blob.type});
- if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return'Shared.'}catch(e){if(e.name==='AbortError')return''}}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return'Saved to your downloads.'}
-function filmSize(on){film=on?film||{}:null;if(on){R3.setPixelRatio(1);R3.setSize(720,1280,false);cam.clearViewOffset();cam.aspect=720/1280;cam.updateProjectionMatrix()}else size()}
-const settle=()=>{const v=VIEWS[st.view];now.t=[...v.t];now.w=v.w;now.h=v.h;now.yaw=v.yaw+st.yaw;now.pitch=v.pitch+st.pitch};
-async function photo(){if(film)return;say('');const keepv={...st};tweens=[];film={};st.open=1;st.view='open';st.yaw=st.pitch=0;st.zoom=1;pose();filmSize(true);R3.setSize(1080,1920,false);settle();step(performance.now(),0);const blob=await new Promise(r=>$('gl').toBlob(r,'image/png'));filmSize(false);Object.assign(st,keepv,{open:1,view:'open'});pose();view('open');say('');say(await deliver(blob,fname('png')))}
-async function video(){if(film)return;if(ready){const r=ready;say(await deliver(r.blob,fname(r.ext)));return}
- const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>window.MediaRecorder?.isTypeSupported?.(t));
- if(!type||!gl.captureStream)return say('This browser can’t film the card. Save a picture or copy the link instead.');
- say('');hush();clearBits();tweens=[];const snd=S.tune!=='none'&&audio();film={};$('views').hidden=true;$('bar').hidden=true;$('rec').hidden=false;st.open=0;st.env=0;st.view='env';st.yaw=st.pitch=0;st.zoom=1;lit=!!flames.length;pose();filmSize(true);settle();step(performance.now(),0);
- let err=null,rec,stream;const chunks=[];try{stream=gl.captureStream(30);if(snd){tap=ac.createMediaStreamDestination();bus.connect(tap);tap.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
-  rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:6e6});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);const done=new Promise((r,j)=>{rec.onstop=r;rec.onerror=e=>j(e.error||e)});rec.start(1000);
-  const T0=performance.now(),TOT=15500,wait=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms-(performance.now()-T0)))),bar=setInterval(()=>$('rec-p').value=(performance.now()-T0)/TOT,200);
-  try{await wait(700);tween('env',1,2800);await wait(2500);st.view='cover';await wait(5000);if(snd)sing();st.view='open';tween('open',1,2200);await wait(6200);burst();await wait(8000);st.yaw=.45;await wait(9600);st.yaw=-.1;if(lit){await wait(10400);blow()}await wait(11600);st.yaw=0;st.view='letter';await wait(TOT)}finally{clearInterval(bar)}
-  rec.stop();await done}catch(e){err=e}
- if(tap){try{bus.disconnect(tap)}catch{}tap=null}stream?.getTracks().forEach(t=>t.stop());hush();$('rec').hidden=true;$('views').hidden=false;$('bar').hidden=false;st.env=1;st.open=1;clearBits();lit=!!flames.length;filmSize(false);pose();view('open');
- if(err||!chunks.length)return say('Filming stopped early. Keep this page on screen and try again.');const ext=type.includes('mp4')?'mp4':'webm';ready={blob:new Blob(chunks,{type:type.split(';')[0]}),ext};$('video').textContent='Save the video';say('Your video is ready.')}
-
-/* ================= editor ================= */
-const TABS=[['theme','Theme'],['colour','Colours'],['words','Words'],['style','Style'],['send','Send']];let tab='theme';
-const btn=(cls,on,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.setAttribute('aria-pressed',on);b.onclick=fn;return b};
-$('tabs').replaceChildren(...TABS.map(([id,l])=>{const b=document.createElement('button');b.type='button';b.id='t-'+id;b.role='tab';b.setAttribute('aria-controls','p-'+id);b.textContent=l;b.onclick=()=>go(id);return b}));
-function go(id){tab=id;TABS.forEach(([k])=>{$('p-'+k).hidden=k!==id;$('t-'+k).setAttribute('aria-selected',k===id)});if(id==='send')$('link').value=cardURL()}
-let raf=0,need='';
-/* what: 'build' re-cuts the paper, 'text' only re-inks the pages */
-function change(o,what='build'){Object.assign(S,o);need=need==='build'||what==='build'?'build':'text';ready=null;$('video').textContent='Make a video';say('');if(!raf)raf=requestAnimationFrame(()=>{raf=0;const n=need;need='';n==='build'?build():redraw();save()});if(tab==='send')$('link').value=cardURL()}
-const save=()=>{try{localStorage.setItem('popup-card',JSON.stringify(S))}catch{}};
-function thumb(draw){const[c,g]=cv(5,7,36.8);draw(g);return c}
-function scrollTo(row,el){if(el)row.scrollLeft=Math.max(0,el.offsetLeft-row.clientWidth/2+el.clientWidth/2)}
-function sync(){const p=pal();
- document.querySelectorAll('#occ button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===S.o));
- const list=[...THEMES].sort((a,b)=>(b.for===S.o)-(a.for===S.o)),keepX=$('themes').scrollLeft;
- $('themes').replaceChildren(...list.map(t=>{const b=btn('pick',t.id===S.theme,()=>{change({theme:t.id});if(st.view!=='open')view('open');sync()});b.append(thumb(g=>{const bg=t.dark&&lum(p.sky)>.2?p.d:p.sky;R(g,-2.5,0,5,7,bg);rays(g,0,3.5,mix(bg,p.paper,t.dark?.08:.28),22);at(g,0,3.5,1.25,0,()=>t.motif(g,p))}),t.name);return b}));$('themes').scrollLeft=keepX;
- const cx=$('covers').scrollLeft;$('covers').replaceChildren(...COVERS.map(c=>{const b=btn('pick',c.id===S.cover,()=>{change({cover:c.id},'text');view('cover');sync()});b.append(thumb(g=>drawCover(g,theme(),p,c)),c.name);return b}));$('covers').scrollLeft=cx;
- $('pals').replaceChildren(...PALETTES.map((q,i)=>{const b=btn('pal',i===S.pal&&!S.cols,()=>{change({pal:i,cols:null});sync()});const s=document.createElement('span');for(const k of['sky','a','b','c','d']){const e=document.createElement('i');e.style.background=q[k];s.append(e)}b.append(s,q.name);return b}));
- $('cols').replaceChildren(...ROLES.map(([k,l],i)=>{const w=document.createElement('label'),n=document.createElement('input');n.type='color';n.id='c-'+k;n.value=p[k];n.oninput=()=>{const c=S.cols?[...S.cols]:ROLES.map(()=>'');c[i]=n.value;change({cols:c})};n.onchange=sync;w.append(n,l);return w}));
- const row=(id,arr,key,val,fn)=>{const r=$(id),x=r.scrollLeft;r.replaceChildren(...arr.map((q,i)=>{const v=val(q,i),b=btn('chip',S[key]===v,()=>{change({[key]:v},'text');fn?.(v);sync()});b.textContent=q[1];if(key==='tf'||key==='mf'){b.classList.add('f');b.style.fontFamily=`"${q[0]}"`;b.style.fontWeight=q[2]===600?600:400}return b}));r.scrollLeft=x};
- row('tf',TF,'tf',(q,i)=>i,()=>{fonts();if(S.num)change({});if(st.view==='letter')view('open')});row('mf',MF,'mf',(q,i)=>i,()=>{fonts();view('letter')});row('foil',FOIL,'foil',q=>q[0]);row('conf',CONF,'conf',q=>q[0],()=>{if(st.open<1)view('open');burst()});row('light',LIGHT,'light',q=>q[0],lights);row('tune',TUNE,'tune',q=>q[0],v=>v==='none'?hush():sing(v));
- for(const k of['to','from','title','inside','msg','greet','sign','num'])if($(k).value!==S[k])$(k).value=S[k];$('num-l').textContent=S.o==='a'?'Years together':'Age';
- const W=WORDS[S.o];for(const k of['title','inside','msg'])$('i-'+k).replaceChildren(...W[k].map(q=>{const v=k==='msg'?q[1]:q;const b=btn('chip',S[k]===v,()=>{change({[k]:v},'text');view(FOCUS[k]);sync()});b.textContent=k==='msg'?q[0]:q;return b}));
- if(tab==='send')$('link').value=cardURL()}
-const FOCUS={to:'cover',from:'letter',title:'cover',inside:'open',msg:'letter',greet:'letter',sign:'letter',num:'open'};
-for(const k in FOCUS){$(k).addEventListener('focus',()=>{if(st.view!==FOCUS[k])view(FOCUS[k])});$(k).addEventListener('input',()=>{if(k==='num')$(k).value=$(k).value.replace(/\D/g,'');change({[k]:$(k).value},k==='num'?'build':'text')});$(k).addEventListener('change',sync);if(k!=='msg')$(k).addEventListener('keydown',e=>{if(e.key==='Enter')$(k).blur()})}
-document.querySelectorAll('#occ button').forEach(b=>b.onclick=()=>{const o=b.dataset.o,old=WORDS[S.o],nw=WORDS[o];if(o===S.o)return;const n={o};
- for(const k of['title','inside']){const i=old[k].indexOf(S[k]);if(i>=0)n[k]=nw[k][i]}const m=old.msg.findIndex(q=>q[1]===S.msg);if(m>=0)n.msg=nw.msg[m][1];if(S.sign===NAMES[S.o].sign)n.sign=NAMES[o].sign;
- if(S.tune===(S.o==='b'?'bday':'canon'))n.tune=o==='b'?'bday':'canon';if(S.conf===(S.o==='b'?'confetti':'hearts'))n.conf=o==='b'?'confetti':'hearts';if(theme().for!==o)n.theme=o==='a'?'hearts':'cake';if(S.pal===0&&!S.cols&&o==='a')n.pal=5;else if(S.pal===5&&!S.cols&&o==='b')n.pal=0;
- change(n);view('open');sync();$('themes').scrollLeft=0});
-document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>view(b.dataset.v));
-const any=n=>Math.floor(Math.random()*n);
-$('shuffle').onclick=()=>{const l=THEMES.filter(t=>t.for===S.o&&t.id!==S.theme);change({theme:l[any(l.length)].id,pal:(S.pal+1+any(PALETTES.length-1))%PALETTES.length,cols:null,cover:COVERS[any(COVERS.length)].id,tf:any(TF.length),mf:any(MF.length)});fonts();if(st.view==='letter')view('open');sync();const r=$('themes');scrollTo(r,r.querySelector('[aria-pressed=true]'))};
-$('preview').onclick=play;$('photo').onclick=photo;$('video').onclick=video;
-$('copy').onclick=async()=>{const u=$('link').value=cardURL();try{await navigator.clipboard.writeText(u);say('Link copied.');$('copy').textContent='Link copied';setTimeout(()=>$('copy').textContent='Copy link',2200)}catch{$('link').focus();$('link').select();$('copy').textContent='Press and hold the link above'}};
 /* web fonts arrive late: re-ink the pages once they have */
-function fonts(){const s=S.title+S.inside+S.to+S.from+S.msg+S.num+'for0123456789';Promise.all([document.fonts.load(fnt(TF,S.tf,40),s),document.fonts.load(fnt(MF,S.mf,40),s)]).then(()=>{S.num.trim()?build():redraw();if(tab==='theme'&&mode==='edit')sync()}).catch(()=>{})}
-
-/* ================= start ================= */
-function arrive(){const c=decode(location.hash);if(!c)return false;S=c;guest=true;build();play();fonts();return true}
-function start(d){let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem('popup-card'))}catch{}S=clean(s);if(d?.tab&&TABS.some(t=>t[0]===d.tab))tab=d.tab;$('fail').hidden=true;go(tab);new ResizeObserver(size).observe($('stage'));requestAnimationFrame(frame);
- if(!arrive()){build();size();sync();fonts();setTimeout(()=>{if(mode==='edit'&&st.open<.1)view('open')},350)}
- addEventListener('hashchange',arrive);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!film)hush();else wake()})}
-start();
-window.cardApp={encode,decode,view,play,next,st,get S(){return S},set:(o)=>{change(o);sync()},isBusy:()=>tweens.length>0,errors:0};
-}
+function fonts(){const s=S.title+S.inside+S.to+S.from+S.msg+S.num+'for0123456789';Promise.all([document.fonts.load(fnt(TF,S.tf,40),s),document.fonts.load(fnt(MF,S.mf,40),s)]).then(()=>{S.num.trim()?build():redraw();if(mode==='edit')sync()}).catch(()=>{})}
+/* start the drawing loop; both pages call this once S holds a card */
+function begin(){$('fail').hidden=true;new ResizeObserver(size).observe($('stage'));requestAnimationFrame(frame);document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else wake()})}

@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>A card for you</title>
-<meta name="description" content="Tap to open your card.">
+<title>Card maker</title>
+<meta name="description" content="Make a 3D pop-up card for a birthday or anniversary.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="A card for you">
-<meta property="og:description" content="Tap to open it.">
+<meta property="og:title" content="Card maker">
+<meta property="og:description" content="Make a 3D pop-up card.">
 <meta property="og:image" content="https://aakashj01.github.io/cards/preview.png">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -15,75 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Cards">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Shrikhand&family=Chango&family=Pacifico&family=Great+Vibes&family=Abril+Fatface&family=Limelight&family=Fredoka:wght@600&family=Caveat+Brush&family=Bungee&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Caveat:wght@600&family=Kalam&family=Patrick+Hand&family=Homemade+Apple&family=Nunito:wght@600&display=swap">
-<style>
-:root{color-scheme:light dark;--sheet:light-dark(#fff,#211d24);--ink:light-dark(#221a26,#f6f0f5);--soft:light-dark(#6a5f6e,#b9adbb);--well:light-dark(#f2eef2,#332d37);--line:light-dark(#ddd5dd,#4a424f);--hot:light-dark(#c4245e,#ff86ae);--onhot:light-dark(#fff,#2b0716);--stage:#46beb8;--onstage:#1a1016}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.4 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-[hidden]{display:none!important}
-#app{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(250px,43%)}
-#stage{position:relative;overflow:hidden}
-#gl{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;display:block;outline-offset:-4px}
-#bar{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 0 16px;color:var(--onstage);pointer-events:none}
-#bar>*{pointer-events:auto}
-#bar h1{font:600 17px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 auto 0 0}
-#bar button{min-height:44px;padding:0 12px;font-weight:600;border-radius:22px;display:flex;align-items:center;gap:7px}
-#bar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#views{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;pointer-events:none}
-#views div{display:flex;background:var(--sheet);border-radius:24px;padding:3px;pointer-events:auto}
-#views button{min-height:44px;padding:0 17px;border-radius:21px;font-weight:600;font-size:15px}
-#views [aria-pressed=true]{background:var(--ink);color:var(--sheet)}
-#sheet{background:var(--sheet);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
-#tabs{display:flex;border-bottom:1px solid var(--line);flex:none}
-#tabs button{flex:1;min-height:48px;padding:0 2px;font-weight:600;font-size:15px;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px}
-#tabs [aria-selected=true]{color:var(--ink);border-color:var(--hot)}
-.panel{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 24px;-webkit-overflow-scrolling:touch}
-.panel h2{font-size:15px;line-height:1.3;margin:20px 0 8px;font-weight:700}.panel h2:first-child,.panel>.seg+h2{margin-top:14px}.panel h2:first-child{margin-top:0}
-.row{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:3px 16px 6px;scrollbar-width:none;scroll-padding:16px}
-.row::-webkit-scrollbar{display:none}.row>*{flex:none}
-.seg{display:flex;background:var(--well);border-radius:14px;padding:3px}
-.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
-.seg [aria-pressed=true]{background:var(--ink);color:var(--sheet)}
-.pick{align-self:flex-start;padding:0;width:92px;text-align:left;font-size:13.5px;line-height:1.25;font-weight:600}
-.pick canvas{display:block;width:92px;height:129px;border-radius:5px;margin-bottom:6px}
-.pick[aria-pressed=true] canvas,.pal[aria-pressed=true] span{box-shadow:0 0 0 2px var(--sheet),0 0 0 5px var(--hot)}
-.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--well);font-weight:600;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
-.chip.f{font-size:20px;font-weight:400}
-.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
-.pal{padding:0;font-size:13.5px;font-weight:600;text-align:left}
-.pal span{display:flex;height:46px;border-radius:8px;overflow:hidden;margin-bottom:5px}.pal i{flex:1}.pal i:first-child{flex:2}
-.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}
-.cols label{font-size:13.5px;font-weight:600;text-align:center}
-input[type=color]{display:block;width:100%;height:46px;padding:0;border:2px solid var(--line);border-radius:12px;background:none;overflow:hidden;margin-bottom:4px;cursor:pointer}
-input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fld{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
-.fld input,.fld textarea{display:block;width:100%;margin-top:5px;min-height:48px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--sheet);font-size:17px;font-weight:400}
-.fld textarea{resize:none;height:118px;line-height:1.4}
-.ideas{margin:-4px -16px 10px}.ideas .chip{font-weight:400;font-size:15px;padding:0 14px}
-.big{display:block;width:100%;min-height:54px;border-radius:16px;font-weight:700;font-size:17px;background:var(--well);margin-bottom:10px;padding:8px 14px}
-.big.hot{background:var(--hot);color:var(--onhot)}
-.note{font-size:15px;color:var(--soft);margin:2px 0 16px;max-width:60ch}
-#link{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--well);padding:12px;font-size:16px;margin:0 0 10px}
-#msg-status{min-height:1.4em;font-weight:600;font-size:15px;margin:0 0 8px}
-#play{position:absolute;left:0;right:0;bottom:0;padding:0 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--onstage);pointer-events:none;text-align:center}
-#hint{font-size:19px;font-weight:600;margin:0;text-wrap:balance}
-#play div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:auto}
-#play button{min-height:48px;padding:0 20px;border-radius:24px;background:var(--sheet);color:var(--ink);font-weight:600}
-#play .hot{background:var(--ink);color:var(--sheet)}
-#rec{position:absolute;inset:auto 16px 24px;background:var(--sheet);border-radius:16px;padding:14px 16px;font-weight:600;text-align:center}
-#rec progress{display:block;width:100%;height:8px;margin-top:10px;accent-color:var(--hot)}
-#fail{position:absolute;inset:0;display:grid;place-content:center;padding:32px;text-align:center;font-weight:600;color:var(--onstage)}
-.playing #app{grid-template-rows:minmax(0,1fr)}.playing #sheet,.playing #views,.playing #bar{display:none}
-@media(min-width:760px) and (min-height:480px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) min(400px,48%)}.panel{padding:18px 20px 32px}.row{flex-wrap:wrap;margin:0;padding:3px 0}.ideas{margin:-4px 0 12px}.playing #app{grid-template:minmax(0,1fr)/minmax(0,1fr)}}
-@media(orientation:landscape) and (max-height:479px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 52%}.playing #app{grid-template:minmax(0,1fr)/minmax(0,1fr)}#bar h1{display:none}}
-@media(max-width:420px){#bar h1{font-size:16px}#bar button{padding:0 9px}}
-</style>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -91,11 +23,12 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
   <canvas id="gl" tabindex="0" role="img" aria-label="3D pop-up card. Drag to turn it, pinch to zoom, tap to open or close."></canvas>
   <div id="fail">Folding the paper…</div>
   <div id="bar"><h1>Pop-up cards</h1>
-   <button id="shuffle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Shuffle</button>
+   <button id="undo" type="button" disabled aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 010 11h-3"/></svg></button>
+   <button id="fresh" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span id="fresh-t">New theme</span></button>
    <button id="preview" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Play</button></div>
   <div id="views"><div role="group" aria-label="View"><button type="button" data-v="cover">Cover</button><button type="button" data-v="open">Inside</button><button type="button" data-v="letter">Letter</button></div></div>
   <div id="play" hidden><p id="hint" aria-live="polite"></p><div id="acts"></div></div>
-  <div id="rec" hidden><span id="rec-t">Filming your card</span><progress id="rec-p" max="1" value="0"></progress></div>
+  <div id="rec" hidden><span id="rec-t">Making your video. Keep this page open.</span><progress id="rec-p" max="1" value="0"></progress><button id="rec-x" type="button">Cancel</button></div>
  </main>
  <section id="sheet" aria-label="Card editor">
   <div id="tabs" role="tablist"></div>
@@ -125,19 +58,29 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
    <h2>Music box</h2><div class="row" id="tune"></div>
   </div>
   <div class="panel" id="p-send" role="tabpanel" hidden>
-   <p id="msg-status" role="status"></p>
-   <button class="big hot" id="video" type="button">Make a video</button>
-   <button class="big" id="photo" type="button">Save a picture</button>
-   <p class="note">The video shows the card opening, with its music. It works in Messages, WhatsApp and Instagram.</p>
-   <h2>Send the live 3D card</h2>
+   <h2>Card link</h2>
+   <p class="note">This link belongs to this card alone. It opens the envelope, never the card maker. Change the card and you get a new link; ones you already sent stay as they were.</p>
    <input id="link" readonly aria-label="Link to this card">
-   <button class="big" id="copy" type="button">Copy link</button>
-   <p class="note" id="link-note">They tap the envelope and open the card themselves. The names and message are stored in the link, so anyone who has it can read them.</p>
+   <p class="say" id="link-status" role="status"></p>
+   <button class="big hot" id="share" type="button">Send the link</button>
+   <div class="two"><button class="big" id="copy" type="button">Copy link</button><a class="big" id="try" target="_blank" rel="noopener">Open it myself</a></div>
+   <p class="note">The names and message are stored in the link, so anyone who has it can read them.</p>
+   <h2>Video</h2>
+   <div id="kinds" role="group" aria-label="Type of video"><button type="button" data-k="story" aria-pressed="true"><i></i>Full story<small>15 sec, tall</small></button><button type="button" data-k="quick" aria-pressed="false"><i></i>Quick reveal<small>7 sec, tall</small></button><button type="button" data-k="square" aria-pressed="false"><i></i>Square<small>15 sec, posts</small></button></div>
+   <video id="clip" controls playsinline hidden></video>
+   <p class="say" id="msg-status" role="status"></p>
+   <button class="big hot" id="video" type="button">Make the video</button>
+   <p class="note">It uses the tune from the Style tab. Choose No music there to add your own song in Instagram or WhatsApp.</p>
+   <h2>Picture</h2>
+   <button class="big" id="photo" type="button">Save a picture</button>
+   <p class="say" id="photo-status" role="status"></p>
   </div>
  </section>
 </div>
 <script src="three.min.js"></script>
-<script src="art.js"></script>
-<script src="app.js"></script>
+<script src="art.js?v=2"></script>
+<script src="card.js?v=2"></script>
+<script src="film.js?v=2"></script>
+<script src="editor.js?v=2"></script>
 </body>
 </html>
