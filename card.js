@@ -9,7 +9,7 @@ const MF=[['Caveat','Caveat',600],['Kalam','Kalam'],['Patrick Hand','Patrick'],[
 const FOIL=[['none','Paper ink'],['gold','Gold foil'],['silver','Silver foil'],['rose','Rose foil']];
 const CONF=[['confetti','Confetti'],['hearts','Hearts'],['stars','Stars'],['petals','Petals'],['snow','Snow'],['none','Nothing']];
 const LIGHT=[['day','Daylight'],['golden','Golden hour'],['night','Lamplight']];
-const TUNE=[['bday','Happy Birthday'],['canon','Canon in D'],['march','Wedding March'],['joy','Ode to Joy'],['elise','Für Elise'],['none','No music']];
+const TUNE=[['bday','Happy Birthday'],['canon','Canon in D'],['march','Wedding March'],['joy','Ode to Joy'],['elise','Für Elise'],['none','No music'],['desi','Desi Happy Birthday'],['shehnai','Shehnai'],['sitar','Sitar evening'],['santoor','Santoor hills'],['dhol','Dhol beat'],['bansuri','Monsoon flute']];
 const NAMES={b:{sign:'Lots of love,'},a:{sign:'With all my love,'}};
 const def=()=>({o:'b',theme:'cake',cover:'pic',pal:0,cols:null,tf:0,mf:0,foil:'none',conf:'confetti',light:'day',tune:'bday',to:'Maya',from:'Sam',title:'Happy Birthday',inside:'Make a wish!',msg:'I hope today brings you everything you’ve been hoping for, and a slice of cake big enough to share. The world is so much better with you in it.',greet:'Dear',sign:'Lots of love,',num:'',sky2:'',skyS:'down',desk2:'',deskS:'down'});
 let S=def();
@@ -55,7 +55,7 @@ const cv=(w,h,s)=>{const c=document.createElement('canvas');c.width=Math.round(w
 const reset=(c,g,h)=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);const s=c.height/h;g.setTransform(s,0,0,-s,c.width/2,c.height)};
 function drawCover(g,t=theme(),p=pal(),c=COVERS.find(k=>k.id===S.cover)){g_=g;g.save();c.draw(g,p,t,kit(),S);g.restore()}
 function drawBack(g){const t=theme(),p=pal();g.save();t.back(g,p);g.restore();const bg=tint(p,ground(t,p),.15,.42,.3);
- const bunt=t.id==='cake'||t.id==='pets';put(g,S.inside,0,bunt?5.55:5.95,4.4,bunt?1:1.35,s=>fnt(TF,S.tf,s),foil(readable(bg,p.d,p.paper)),{max:.95})}
+ const bunt=t.id==='cake'||t.id==='pets'||t.bunt;put(g,S.inside,0,bunt?5.55:5.95,4.4,bunt?1:1.35,s=>fnt(TF,S.tf,s),foil(readable(bg,p.d,p.paper)),{max:.95})}
 function drawLetter(g){const p=pal();R(g,-2.5,0,5,7,p.paper);const ink=readable(p.paper,p.d);R(g,-2.5,3.5,5,3.5,mix(p.paper,p.c,.22));R(g,-2.5,3.47,5,.05,mix(p.paper,p.c,.5));
  const hello=[S.greet,S.to].map(s=>s.trim()).filter(Boolean).join(' ');const f=s=>fnt(MF,S.mf,s);
  if(hello)put(g,hello+',',0,3.0,4.3,.44,f,ink,{max:.42,align:'left'});put(g,S.msg,0,2.7,4.3,1.72,f,ink,{max:.36,lh:1.2,align:'left',top:true});
@@ -111,6 +111,7 @@ function build(){for(const q of pops)card.remove(q.g);bin.forEach(o=>o.dispose()
  t.layers.forEach((l,i)=>{const g=sheet(5,l.h,c=>l.draw(c,p));pops.push({g,d:l.d,y:0,off:.02+i*.012});card.add(g);
   for(const x of[-1.1,1.1]){const s=new T3.Group(),m=new T3.Mesh(keep(new T3.PlaneGeometry(.3,l.d)),keep(lam({color:col(mix(p.paper,p.c,.22)),side:T3.DoubleSide})));m.position.y=l.d/2;s.add(m);s.position.set(x,Math.min(.3,l.h*.25),.01);pops.push({g:s,strut:1});card.add(s)}});
  t.honey.forEach((h,i)=>{const g=honey(h,p);pops.push({g,d:h.d,x:h.x,y:h.y,off:.05+i*.006,h:1});card.add(g);
+  h.candles?.forEach(([x,y])=>g.add(candle(x,y,p,p.a)));
   if(t.candles){const topper=S.num.trim();const cs=[p.a,p.b,p.c];const spots=topper?[[-.8,1.5],[.8,1.5],[-1.12,.82],[1.12,.82]]:[[-.36,2.14],[0,2.14],[.36,2.14],[-.8,1.5],[.8,1.5]];spots.forEach(([x,y],k)=>g.add(candle(x,y,p,cs[k%3])));
    if(topper){const n=sheet(1.7,1.15,c=>{const f=s=>fnt(TF,S.tf,s);c.save();c.lineJoin='round';put(c,S.num,0,.62,1.5,1,f,p.a,{max:1});c.restore()},260);n.position.set(0,2.16,.02);g.add(n);const st=new T3.Mesh(keep(new T3.PlaneGeometry(.05,.4)),keep(lam({color:col(p.d),side:T3.DoubleSide})));st.position.y=2.2;g.add(st)}}});
  lit=!!flames.length;edgeM.color=col(mix(p.paper,p.sky,.12));buildEnv();lights();pose();redraw();wake()}
@@ -180,8 +181,12 @@ const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};const hz=n=>440*2**((SEMI[n[0]]+(n[1]=
 function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();bus=ac.createGain();bus.gain.value=.5;bus.connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
 function ping(f,t,v=.3,out=bus,ac=out.context){for(const[m,g,d]of[[1,1,1.5],[2.0,.32,.8],[4.1,.14,.3]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*g,t+.006);e.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(e).connect(out);o.start(t);o.stop(t+d+.05)}}
 let song=null;
+/* the Indian tunes are recordings in music/, fetched when wanted */
+const TAPES=['desi','shehnai','sitar','santoor','dhol','bansuri'],tapes={},HOME=new URL('.',document.currentScript.src).href;
+const tape=id=>tapes[id]||(tapes[id]=fetch(HOME+'music/'+id+'.mp3').then(r=>{if(!r.ok)throw Error('load');return r.arrayBuffer()}).catch(e=>{delete tapes[id];throw e}));
+const reel=async id=>{const t=await tape(id);if(t instanceof AudioBuffer)return t;const b=await new Promise((r,j)=>ac.decodeAudioData(t.slice(0),r,j));tapes[id]=Promise.resolve(b);return b};
 function hush(){if(song){const s=song;song=null;try{s.gain.setTargetAtTime(0,ac.currentTime,.08)}catch{}setTimeout(()=>s.disconnect(),600)}}
-function sing(id=S.tune){hush();if(id==='none'||!audio())return;song=ac.createGain();song.connect(bus);score(song,id,ac.currentTime+.08)}
+function sing(id=S.tune){hush();if(id==='none'||!audio())return;song=ac.createGain();song.connect(bus);if(!TAPES.includes(id))return score(song,id,ac.currentTime+.08);const mine=song;reel(id).then(b=>{if(song!==mine)return;const s=ac.createBufferSource();s.buffer=b;s.connect(mine);s.start()}).catch(()=>{})}
 function score(out,id,t){const[b,ns]=TUNES[id];for(const[n,d]of ns){const f=hz(n);ping(f*2,t,.24,out);if(d>=1)ping(f/2,t,.09,out);t+=d*b}return t}
 function chime(){if(!audio())return;['C5','E5','G5','C6'].forEach((n,i)=>ping(hz(n)*2,ac.currentTime+.03+i*.07,.16))}
 
@@ -200,12 +205,12 @@ function hit(){if(film||tweens.some(t=>t.key==='open'||t.key==='env'))return;if(
 let stage=0,guest=false;
 const hint=(t,acts=[])=>{$('hint').textContent=t;$('acts').replaceChildren(...acts.map(([l,f,hot])=>{const b=document.createElement('button');b.type='button';b.textContent=l;if(hot)b.className='hot';b.onclick=f;return b}))};
 const leave=()=>guest?[]:[['Back to editing',stop]];
-function play(){mode='play';document.body.classList.add('playing');$('play').hidden=false;hush();clearBits();tweens=[];st.open=0;st.env=0;st.view='env';st.yaw=st.pitch=0;st.zoom=1;lit=!!flames.length;stage=0;pose();size();hint('Tap the envelope to open it',leave());}
+function play(){mode='play';if(TAPES.includes(S.tune))tape(S.tune).catch(()=>{});document.body.classList.add('playing');$('play').hidden=false;hush();clearBits();tweens=[];st.open=0;st.env=0;st.view='env';st.yaw=st.pitch=0;st.zoom=1;lit=!!flames.length;stage=0;pose();size();hint('Tap the envelope to open it',leave());}
 async function next(){if(stage===0){stage=1;audio();hint('');tween('env',1,3000);setTimeout(()=>{if(mode==='play'&&!film)st.view='cover',wake()},calm?0:1900);await new Promise(r=>setTimeout(r,calm?20:3050));if(mode==='play'&&stage===1&&!film)hint('Now tap the card',leave())}
  else if(stage===1&&st.env>=1){stage=2;hint('');sing();view('open');setTimeout(()=>{if(stage===2)burst()},calm?0:1250);await new Promise(r=>setTimeout(r,calm?20:2400));if(mode==='play'&&stage===2&&!film)inside()}
  else if(stage===2){if(lit&&st.view==='open'){blow();inside()}else flip()}}
 const flip=()=>{view(st.view==='letter'?'open':'letter');inside()};
-const inside=()=>hint(lit&&st.view==='open'?'Tap the cake to blow out the candles':'',[[st.view==='letter'?'See the pop-up':'Read the letter',flip,1],['Play again',play],...leave()]);
+const inside=()=>hint(lit&&st.view==='open'?theme().sweet?`Tap the ${theme().sweet} to blow out the candle`:'Tap the cake to blow out the candles':'',[[st.view==='letter'?'See the pop-up':'Read the letter',flip,1],['Play again',play],...leave()]);
 /* the maker provides sync(); receivers never get a way to call stop() */
 function stop(){mode='edit';hush();document.body.classList.remove('playing');$('play').hidden=true;st.env=1;clearBits();lit=!!flames.length;tweens=[];pose();size();sync();view('open')}
 

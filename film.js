@@ -36,7 +36,7 @@ function unready(){if(!ready)return;URL.revokeObjectURL($('clip').src);$('clip')
 async function video(){if(film)return;if(ready){say(await deliver(ready.blob,fname('mp4')));return}
  if(!window.VideoEncoder||!window.VideoFrame)return say('This browser is too old to make videos. Update iOS to 16.4 or later, or send the link instead.');
  const K=KINDS[kind],b=BOARDS[K.board],total=b.len*FPS;let enc=null,fail=null,lock=null;cancel=false;hush();say('');
- $('views').hidden=$('bar').hidden=true;$('rec').hidden=false;$('rec-p').value=0;rollIn(K.w,K.h,K.room);
+ $('views').hidden=$('bar').hidden=true;$('rec').hidden=false;$('rec-t').textContent='Making your video. Keep this page open.';$('rec-p').value=0;rollIn(K.w,K.h,K.room);
  try{const[c,snd]=await Promise.all([codecFor(K.w,K.h),soundtrack(kind),window.Mp4Muxer||script('mp4-muxer.js')]);if(!c)throw Error('codec');try{lock=await navigator.wakeLock?.request('screen')}catch{}
   const target=new Mp4Muxer.ArrayBufferTarget(),mux=new Mp4Muxer.Muxer({target,fastStart:'in-memory',video:{codec:c.mux,width:K.w,height:K.h,frameRate:FPS},...(snd?{audio:{codec:'aac',numberOfChannels:1,sampleRate:44100}}:{})});
   enc=new VideoEncoder({output:(ch,m)=>mux.addVideoChunk(ch,m),error:e=>{fail=e}});enc.configure(c.cfg);

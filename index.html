@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Cards">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Shrikhand&family=Chango&family=Pacifico&family=Great+Vibes&family=Abril+Fatface&family=Limelight&family=Fredoka:wght@600&family=Caveat+Brush&family=Bungee&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Caveat:wght@600&family=Kalam&family=Patrick+Hand&family=Homemade+Apple&family=Nunito:wght@600&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -35,6 +35,7 @@
   <div class="panel" id="p-theme" role="tabpanel">
    <div class="seg" id="occ" role="group" aria-label="Occasion"><button type="button" data-o="b">Birthday</button><button type="button" data-o="a">Anniversary</button></div>
    <h2>Theme</h2><div class="row" id="themes"></div>
+   <h2>Indian themes</h2><div class="row" id="themes2"></div>
    <h2>Cover layout</h2><div class="row" id="covers"></div>
   </div>
   <div class="panel" id="p-colour" role="tabpanel" hidden>
@@ -69,6 +70,7 @@
    <h2>What falls when it opens</h2><div class="row" id="conf"></div>
    <h2>Light</h2><div class="row" id="light"></div>
    <h2>Music box</h2><div class="row" id="tune"></div>
+   <h2>Indian tunes</h2><div class="row" id="tune2"></div>
   </div>
   <div class="panel" id="p-send" role="tabpanel" hidden>
    <h2>Card link</h2>
@@ -79,11 +81,19 @@
    <div class="two"><button class="big" id="copy" type="button">Copy link</button><a class="big" id="try" target="_blank" rel="noopener">Open it myself</a></div>
    <p class="note">The names and message are stored in the link, so anyone who has it can read them.</p>
    <h2>Video</h2>
-   <div id="kinds" role="group" aria-label="Type of video"><button type="button" data-k="story" aria-pressed="true"><i></i>Full story<small>15 sec, tall</small></button><button type="button" data-k="quick" aria-pressed="false"><i></i>Quick reveal<small>7 sec, tall</small></button><button type="button" data-k="square" aria-pressed="false"><i></i>Square<small>15 sec, posts</small></button></div>
+   <div id="kinds" class="kinds" role="group" aria-label="Type of video"><button type="button" data-k="story" aria-pressed="true"><i></i>Full story<small>15 sec, tall</small></button><button type="button" data-k="quick" aria-pressed="false"><i></i>Quick reveal<small>7 sec, tall</small></button><button type="button" data-k="square" aria-pressed="false"><i></i>Square<small>15 sec, posts</small></button></div>
    <video id="clip" controls playsinline hidden></video>
    <p class="say" id="msg-status" role="status"></p>
    <button class="big hot" id="video" type="button">Make the video</button>
    <p class="note">It uses the tune from the Style tab. Choose No music there to add your own song in Instagram or WhatsApp.</p>
+   <h2>GIFs and stickers</h2>
+   <div id="makes" class="kinds" role="group" aria-label="What to make"><button type="button" data-k="gif"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12a11 11 0 0119-3M26 5v5h-5M26 20a11 11 0 01-19 3M6 27v-5h5"/></svg>Card GIF<small>pop-up loop</small></button><button type="button" data-k="move"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L16 21.200l-5.600 3.100 1.200-6.300L7 13.600l6.300-.800zM4 6l2 2M28 6l-2 2M3 25l2.500-1.500M29 25l-2.500-1.500"/></svg>Moving sticker<small>cut-out GIF</small></button><button type="button" data-k="still"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 27H9a4 4 0 01-4-4V9a4 4 0 014-4h14a4 4 0 014 4v9zM18 27v-5a4 4 0 014-4h5"/></svg>Still sticker<small>cut-out picture</small></button></div>
+   <div id="st-opts" hidden><div class="seg" id="st-show" role="group" aria-label="What is on the sticker"><button type="button" data-v="both">Both</button><button type="button" data-v="pic">Picture</button><button type="button" data-v="words">Words</button></div>
+   <label class="fld" id="st-field">Words on the sticker<input id="st-words" maxlength="40" autocomplete="off" enterkeyhint="done"></label></div>
+   <img id="made" alt="Preview of your GIF or sticker" hidden>
+   <p class="say" id="make-status" role="status"></p>
+   <button class="big hot" id="make" type="button">Make the GIF</button>
+   <p class="note">Save it to Photos, then send it from any chat app. For a real WhatsApp sticker, save the still one and pick it in WhatsApp’s own sticker maker.</p>
    <h2>Picture</h2>
    <button class="big" id="photo" type="button">Save a picture</button>
    <p class="say" id="photo-status" role="status"></p>
@@ -91,11 +101,13 @@
  </section>
 </div>
 <script src="three.min.js"></script>
-<script src="art.js?v=3"></script>
-<script src="card.js?v=3"></script>
-<script src="film.js?v=3"></script>
-<script src="words.js?v=3"></script>
-<script src="palette.js?v=3"></script>
-<script src="editor.js?v=3"></script>
+<script src="art.js?v=4"></script>
+<script src="desi.js?v=4"></script>
+<script src="card.js?v=4"></script>
+<script src="film.js?v=4"></script>
+<script src="studio.js?v=4"></script>
+<script src="words.js?v=4"></script>
+<script src="palette.js?v=4"></script>
+<script src="editor.js?v=4"></script>
 </body>
 </html>
