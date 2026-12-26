@@ -11,15 +11,19 @@ function put_(o,what){Object.assign(S,o);need=need==='build'||what==='build'?'bu
 const save=()=>{try{localStorage.setItem('popup-card',JSON.stringify(S))}catch{}};
 function thumb(draw){const[c,g]=cv(5,7,36.8);draw(g);return c}
 function reveal(row,el){if(el)row.scrollLeft=Math.max(0,el.offsetLeft-row.clientWidth/2+el.clientWidth/2)}
+/* themes made for two stay out of Birthday; classic and Indian ones take turns so neither hides at the end */
+const FOR_TWO=['hearts','city','arch','mandap','elephants','chai','scooter'];
+const themesFor=o=>[o,o==='b'?'a':'b'].flatMap(w=>{const l=THEMES.filter(t=>t.for===w&&(o==='a'||!FOR_TWO.includes(t.id))),A=l.filter(t=>!t.desi),B=l.filter(t=>t.desi);return Array.from({length:Math.max(A.length,B.length)},(_,i)=>[A[i],B[i]]).flat().filter(Boolean)});
+const TUNE_ORDER=['bday','desi','shehnai','sitar','santoor','dhol','bansuri','canon','march','joy','elise','none'].map(k=>TUNE.find(q=>q[0]===k));
 function sync(){const p=pal();
  document.querySelectorAll('#occ button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===S.o));
- for(const[id,desi]of[['themes',0],['themes2',1]]){const r=$(id),x=r.scrollLeft,list=THEMES.filter(t=>!t.desi===!desi).sort((a,b)=>(b.for===S.o)-(a.for===S.o));
+ {const r=$('themes'),x=r.scrollLeft,list=themesFor(S.o);
  r.replaceChildren(...list.map(t=>{const b=btn('pick',t.id===S.theme,()=>{change({theme:t.id});if(st.view!=='open')view('open');sync()});b.append(thumb(g=>{const bg=ground(t,p);paint(g,p,-2.5,0,5,7,bg);rays(g,0,3.5,soft(p,bg,t.dark?.08:.28),22);at(g,0,3.5,1.25,0,()=>t.motif(g,p))}),t.name);return b}));r.scrollLeft=x}
  const cx=$('covers').scrollLeft;$('covers').replaceChildren(...COVERS.map(c=>{const b=btn('pick',c.id===S.cover,()=>{change({cover:c.id},'text');view('cover');sync()});b.append(thumb(g=>drawCover(g,theme(),p,c)),c.name);return b}));$('covers').scrollLeft=cx;
  $('pals').replaceChildren(...PALETTES.map((q,i)=>{const b=btn('pal',i===S.pal&&!S.cols,()=>{change({pal:i,cols:null,...FLAT});sync()});const s=document.createElement('span');for(const k of['sky','a','b','c','d']){const e=document.createElement('i');e.style.background=q[k];s.append(e)}b.append(s,q.name);return b}));
  $('cols').replaceChildren(...ROLES.map(([k,l],i)=>{const w=document.createElement('label'),n=document.createElement('input');n.type='color';n.id='c-'+k;n.value=p[k];n.oninput=()=>{const c=S.cols?[...S.cols]:ROLES.map(()=>'');c[i]=n.value;change({cols:c})};n.onchange=sync;w.append(n,l);return w}));
  const row=(id,arr,key,val,fn)=>{const r=$(id),x=r.scrollLeft;r.replaceChildren(...arr.map((q,i)=>{const v=val(q,i),b=btn('chip',S[key]===v,()=>{change({[key]:v},'text');fn?.(v);sync()});b.textContent=q[1];if(key==='tf'||key==='mf'){b.classList.add('f');b.style.fontFamily=`"${q[0]}"`;b.style.fontWeight=q[2]===600?600:400}return b}));r.scrollLeft=x};
- row('tf',TF,'tf',(q,i)=>i,()=>{fonts();if(S.num)change({});if(st.view==='letter')view('open')});row('mf',MF,'mf',(q,i)=>i,()=>{fonts();view('letter')});row('foil',FOIL,'foil',q=>q[0]);row('conf',CONF,'conf',q=>q[0],()=>{if(st.open<1)view('open');burst()});row('light',LIGHT,'light',q=>q[0],lights);for(const[id,desi]of[['tune',false],['tune2',true]])row(id,TUNE.filter(q=>TAPES.includes(q[0])===desi),'tune',q=>q[0],v=>v==='none'?hush():sing(v));
+ row('tf',TF,'tf',(q,i)=>i,()=>{fonts();if(S.num)change({});if(st.view==='letter')view('open')});row('mf',MF,'mf',(q,i)=>i,()=>{fonts();view('letter')});row('foil',FOIL,'foil',q=>q[0]);row('conf',CONF,'conf',q=>q[0],()=>{if(st.open<1)view('open');burst()});row('light',LIGHT,'light',q=>q[0],lights);row('tune',TUNE_ORDER,'tune',q=>q[0],v=>v==='none'?hush():sing(v));
  for(const k of['to','from','title','inside','msg','greet','sign','num'])if($(k).value!==S[k])$(k).value=S[k];$('num-l').textContent=S.o==='a'?'Years together':'Age';
  words();colours(p);
  if(tab==='send')$('link').value=$('try').href=cardURL()}
@@ -61,7 +65,7 @@ for(const k in FOCUS){$(k).addEventListener('focus',()=>{if(st.view!==FOCUS[k])v
 document.querySelectorAll('#occ button').forEach(b=>b.onclick=()=>{const o=b.dataset.o,old=S.o;if(o===old)return;const n={o};
  for(const k of['title','inside'])if(HEADS[old][k].includes(S[k]))n[k]=HEADS[o][k][0];if(S.msg===ask.made||S.msg===def().msg)n.msg=ask.made=messages(o,ask[o].who,ask[o].tone)[0];if(S.sign===NAMES[old].sign)n.sign=NAMES[o].sign;
  if(S.tune===(S.o==='b'?'bday':'canon'))n.tune=o==='b'?'bday':'canon';if(S.tune==='desi'&&o==='a')n.tune='shehnai';if(S.conf===(S.o==='b'?'confetti':'hearts'))n.conf=o==='b'?'confetti':'hearts';if(theme().for!==o)n.theme=o==='a'?'hearts':'cake';if(S.pal===0&&!S.cols&&o==='a')n.pal=5;else if(S.pal===5&&!S.cols&&o==='b')n.pal=0;
- change(n);shown.o='';view('open');sync();$('themes').scrollLeft=$('themes2').scrollLeft=0});
+ change(n);shown.o='';view('open');sync();$('themes').scrollLeft=0});
 document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 const any=n=>Math.floor(Math.random()*n);
 /* "New ..." redraws only what the open tab is about. Each pick comes from a shuffled pile, so nothing repeats until the pile runs out. */
@@ -72,7 +76,7 @@ const FRESH={
  colour:['New colours',()=>change({pal:draw_('pal',PALETTES.map((_,i)=>i),S.pal),cols:null,...FLAT})],
  words:['New words',()=>{const n={title:deal('title',1,S.title)[0],inside:deal('inside',1,S.inside)[0],msg:deal('msg',1,S.msg)[0]};ask.made=n.msg;keepAsk();change(n,'text')}],
  style:['New style',()=>{change({tf:draw_('tf',TF.map((_,i)=>i),S.tf),mf:draw_('mf',MF.map((_,i)=>i),S.mf),foil:draw_('foil',FOIL.map(q=>q[0]),S.foil),conf:draw_('conf',CONF.slice(0,5).map(q=>q[0]),S.conf)})}]};
-$('fresh').onclick=()=>{const f=FRESH[tab];if(!f)return;f[1]();fonts();if(st.view==='letter'&&tab!=='words')view('open');sync();for(const id of['themes','themes2','covers','tf','mf','foil','conf']){const r=$(id);reveal(r,r.querySelector('[aria-pressed=true]'))}};
+$('fresh').onclick=()=>{const f=FRESH[tab];if(!f)return;f[1]();fonts();if(st.view==='letter'&&tab!=='words')view('open');sync();for(const id of['themes','covers','tf','mf','foil','conf']){const r=$(id);reveal(r,r.querySelector('[aria-pressed=true]'))}};
 $('undo').onclick=()=>{const p=past.pop();if(!p)return;lastKey='';put_(clean(JSON.parse(p)),'build');fonts();lights();sync()};
 $('preview').onclick=play;
 const linkSay=t=>{$('link-status').textContent=t};
