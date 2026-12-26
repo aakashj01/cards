@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Cards">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Shrikhand&family=Chango&family=Pacifico&family=Great+Vibes&family=Abril+Fatface&family=Limelight&family=Fredoka:wght@600&family=Caveat+Brush&family=Bungee&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Caveat:wght@600&family=Kalam&family=Patrick+Hand&family=Homemade+Apple&family=Nunito:wght@600&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="app">
@@ -39,13 +39,26 @@
   </div>
   <div class="panel" id="p-colour" role="tabpanel" hidden>
    <h2>Colour sets</h2><div class="pals" id="pals"></div>
+   <h2>Colour wheel</h2>
+   <p class="note">Pick one colour and the rest of the card is matched to it.</p>
+   <div id="spin"><div id="wheel" tabindex="0" role="slider" aria-label="Main colour" aria-valuemin="0" aria-valuemax="360"><b id="knob"></b></div><label class="fld">Brightness<input id="glow" type="range" min="35" max="100"></label></div>
+   <div class="row" id="match" role="group" aria-label="How the colours match"></div><div class="row" id="mood" role="group" aria-label="Mood"></div>
+   <h2>Gradients</h2>
+   <div class="seg" id="side" role="group" aria-label="Where the gradient goes"><button type="button" data-s="sky">Backdrop</button><button type="button" data-s="desk">Table</button></div>
+   <div class="row" id="grads"></div>
+   <div id="g-more"><div class="row" id="gstyle" role="group" aria-label="Direction"></div><div class="two cols"><label><input type="color" id="g1">From</label><label><input type="color" id="g2">To</label></div></div>
    <h2>Fine-tune each colour</h2><div class="cols" id="cols"></div>
   </div>
   <div class="panel" id="p-words" role="tabpanel" hidden>
    <div class="two"><label class="fld">To<input id="to" maxlength="28" autocomplete="off" enterkeyhint="done"></label><label class="fld">From<input id="from" maxlength="36" autocomplete="off" enterkeyhint="done"></label></div>
-   <label class="fld">Front of the card<input id="title" maxlength="44" autocomplete="off" enterkeyhint="done"></label><div class="row ideas" id="i-title"></div>
-   <label class="fld">Inside headline<input id="inside" maxlength="40" autocomplete="off" enterkeyhint="done"></label><div class="row ideas" id="i-inside"></div>
-   <label class="fld">Message<textarea id="msg" maxlength="360"></textarea></label><div class="row ideas" id="i-msg"></div>
+   <h2>Write a message for me</h2>
+   <p class="sub">Who is it for?</p><div class="row" id="who" role="group" aria-label="Who is it for?"></div>
+   <p class="sub">Tone</p><div class="row" id="tone" role="group" aria-label="Tone"></div>
+   <div class="head"><p class="sub">Tap one to use it</p><button type="button" class="more" data-more="msg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4.5V11h-6.5"/></svg>More ideas</button></div>
+   <div id="i-msg"></div>
+   <label class="fld">Message<textarea id="msg" maxlength="360"></textarea></label>
+   <div class="head"><label for="title">Front of the card</label><button type="button" class="more" data-more="title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4.5V11h-6.5"/></svg>More</button></div><div class="fld"><input id="title" maxlength="44" autocomplete="off" enterkeyhint="done"></div><div class="row ideas" id="i-title"></div>
+   <div class="head"><label for="inside">Inside headline</label><button type="button" class="more" data-more="inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4.5V11h-6.5"/></svg>More</button></div><div class="fld"><input id="inside" maxlength="40" autocomplete="off" enterkeyhint="done"></div><div class="row ideas" id="i-inside"></div>
    <div class="two"><label class="fld">Greeting<input id="greet" maxlength="20" autocomplete="off" enterkeyhint="done"></label><label class="fld">Sign-off<input id="sign" maxlength="30" autocomplete="off" enterkeyhint="done"></label></div>
    <label class="fld"><span id="num-l">Age</span> (optional)<input id="num" maxlength="3" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done"></label>
   </div>
@@ -78,9 +91,11 @@
  </section>
 </div>
 <script src="three.min.js"></script>
-<script src="art.js?v=2"></script>
-<script src="card.js?v=2"></script>
-<script src="film.js?v=2"></script>
-<script src="editor.js?v=2"></script>
+<script src="art.js?v=3"></script>
+<script src="card.js?v=3"></script>
+<script src="film.js?v=3"></script>
+<script src="words.js?v=3"></script>
+<script src="palette.js?v=3"></script>
+<script src="editor.js?v=3"></script>
 </body>
 </html>

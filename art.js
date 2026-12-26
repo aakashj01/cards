@@ -33,7 +33,12 @@ const balloon=(g,x,y,r,f)=>{L(g,`M${x} ${y-r*1.15}Q${x+.12} ${y-r-1} ${x} ${y-r-
 const hat=(g,x,y,s,a,b,rot=0)=>at(g,x,y,s,rot,()=>{P(g,[-.36,0,.36,0,0,.95],a);P(g,[-.25,.29,.25,.29,.16,.52,-.16,.52],b);C(g,0,.97,.13,b)});
 const grass=(g,y,f,seed=3)=>{const r=rnd(seed);for(let x=-2.5;x<2.5;x+=.16)P(g,[x,0,x+.2,0,x+.1+(r()-.5)*.2,y*(.6+r()*.4)],f);R(g,-2.5,0,5,y*.45,f)};
 const stars=(g,f,n,y0,seed=7)=>{const r=rnd(seed);for(let i=0;i<n;i++){const x=-2.4+r()*4.8,y=y0+r()*(5.35-y0);r()>.75?star(g,x,y,.09,f,4,.3):C(g,x,y,.018+r()*.025,f)}};
-const sky=(g,p,t=.35)=>{g.fillStyle=grad(g,7,0,p.sky,lum(p.sky)<.15?mix(p.sky,p.a,t):lt(p.sky,t+.1));g.fillRect(-2.5,0,5,7)};
+/* the chosen backdrop gradient; sky is where it starts, sky2 where it ends */
+const paint=(g,p,x,y,w,h,flat=p.sky,r=0)=>{let k=flat;if(p.sky2){k=p.skyS==='glow'?g.createRadialGradient(0,3,.2,0,3,4.7):p.skyS==='diag'?g.createLinearGradient(-2.5,7,2.5,0):g.createLinearGradient(0,7,0,0);const[a,b]=p.skyS==='glow'?[p.sky2,p.sky]:[p.sky,p.sky2];k.addColorStop(0,a);k.addColorStop(1,b)}R(g,x,y,w,h,k,r)};
+const tint=(p,flat,down,diag,glow)=>p.sky2?mix(p.sky,p.sky2,p.skyS==='glow'?glow:p.skyS==='diag'?diag:down):flat;
+const soft=(p,flat,t)=>p.sky2?p.paper+Math.round(t*255).toString(16).padStart(2,'0'):mix(flat,p.paper,t);
+const ground=(t,p)=>t.dark&&!p.sky2&&lum(p.sky)>.2?p.d:p.sky;
+const sky=(g,p,t=.35)=>{if(p.sky2)return paint(g,p,-2.5,0,5,7);g.fillStyle=grad(g,7,0,p.sky,lum(p.sky)<.15?mix(p.sky,p.a,t):lt(p.sky,t+.1));g.fillRect(-2.5,0,5,7)};
 const pine=(g,x,y,s,f)=>at(g,x,y,s,0,()=>{R(g,-.06,0,.12,.3,dk(f,.4));for(let i=0;i<3;i++)P(g,[-.42+i*.1,.22+i*.3,.42-i*.1,.22+i*.3,0,.8+i*.3],i%2?lt(f,.08):f)});
 const coral=(g,x,s,f)=>L(g,'M0 0L0 .9M0 .3Q.4 .45 .42 .95M0 .5Q-.35 .6 -.4 1.15M.3 .55Q.62 .6 .68 .85M-.28 .68Q-.6 .66 -.68 .9M0 .9L.08 1.3',f,.15,x,.02,s);
 const fish=(g,x,y,s,f,b,dir=1)=>at(g,x,y,s,0,()=>{g.scale(dir,1);P(g,[-.4,0,-.8,.28,-.72,0,-.8,-.28],dk(f,.12));E(g,0,0,.5,.3,f);R(g,-.1,-.26,.13,.52,b,.06);C(g,.27,.07,.05,'#1a1016')});
@@ -69,7 +74,7 @@ const deskFrom=p=>mix(p.c,p.paper,.12);
    back: paints the standing page. layers: paper cut-outs at distance d from the fold. honey: tissue shapes. motif: cover art, about 3.2 units tall. */
 const THEMES=[
 {id:'cake',name:'Birthday cake',for:'b',candles:true,motif:cakeArt,
- back(g,p){sky(g,p);rays(g,0,2,mix(p.sky,p.paper,.3),20);bunting(g,p)},
+ back(g,p){sky(g,p);rays(g,0,2,soft(p,p.sky,.3),20);bunting(g,p)},
  layers:[{d:.8,h:4.3,draw(g,p){[[-1.95,3.3,.4,p.a],[-1.3,3.65,.42,p.c],[-1.7,2.5,.36,p.b],[1.95,3.4,.4,p.c],[1.35,3.7,.4,p.b],[1.75,2.55,.36,p.a]].forEach(q=>balloon(g,...q))}},
   {d:3,h:1.35,draw(g,p){gift(g,-1.95,.8,.75,p.c,p.paper);gift(g,1.9,.85,.62,p.a,p.b);gift(g,-1.35,.5,.42,p.b,p.a);gift(g,1.25,.46,.45,p.c,p.paper)}}],
  honey:[{d:1.9,x:0,y:0,vanes:96,rows:cakeRows,cols:p=>[p.paper,p.a,p.b,p.c]}]},
@@ -78,7 +83,7 @@ const THEMES=[
  layers:[{d:.55,h:2,draw(g,p){hills(g,1.35,.3,mix(p.c,p.sky,.35),1.5,1)}},{d:2.9,h:1.4,draw(g,p){hills(g,.5,.16,p.c,1.8,0);const r=rnd(5);for(let i=0;i<11;i++){const x=-2.2+i*.44,y=.42+Math.sin(x*1.8)*.16;L(g,`M${x} ${y}L${x} ${y+.35}`,dk(p.c,.3),.03);flower(g,x,y+.42+r()*.12,.17,[p.a,p.b,p.paper][i%3],p.d)}}}],
  honey:[{d:1,x:-1.45,y:3.1,rows:party(.68),cols:p=>[p.a],string:1},{d:1.1,x:1.45,y:3.35,rows:party(.66),cols:p=>[p.b],string:1},{d:1.6,x:0,y:3.75,rows:party(.74),cols:p=>[p.c],alt:p=>[p.paper],string:1},{d:2.3,x:-.75,y:2.05,rows:party(.52),cols:p=>[p.b],string:1},{d:2.2,x:.85,y:2.05,rows:party(.54),cols:p=>[p.a],alt:p=>[lt(p.a,.4)],string:1}]},
 {id:'space',name:'Outer space',for:'b',motif(g,p){at(g,0,.1,1,-.35,()=>rocket(g,p));star(g,-1.2,.9,.16,p.b,4,.3);star(g,1.25,-.5,.13,p.b,4,.3)},
- back(g,p){const q=lum(p.sky)>.2?{...p,sky:p.d}:p;g.fillStyle=grad(g,7,0,q.sky,mix(q.sky,p.a,.55));g.fillRect(-2.5,0,5,7);stars(g,p.paper,90,.8);C(g,-1.7,4.7,.32,p.c);E(g,-1.7,4.7,.62,.09,p.b,.35)},dark:true,
+ back(g,p){const q=lum(p.sky)>.2?{...p,sky:p.d}:p;if(p.sky2)sky(g,p);else{g.fillStyle=grad(g,7,0,q.sky,mix(q.sky,p.a,.55));g.fillRect(-2.5,0,5,7)}stars(g,p.paper,90,.8);C(g,-1.7,4.7,.32,p.c);E(g,-1.7,4.7,.62,.09,p.b,.35)},dark:true,
  layers:[{d:1.1,h:4.6,draw(g,p){at(g,-.75,2.45,1.1,-.16,()=>rocket(g,p));[[-1.6,.15,.4],[-1.05,.3,.5],[-.45,.2,.42],[-.75,.02,.6]].forEach(q=>C(g,...q,p.paper));R(g,-2,0,1.95,.3,p.paper,.1)}},
   {d:2.9,h:1.5,draw(g,p){const f=mix(p.b,p.paper,.35);hills(g,.45,.12,f,1.4,2);[[-1.6,.25,.2],[-.6,.2,.14],[.5,.22,.22],[1.7,.3,.16]].forEach(([x,y,r])=>{E(g,x,y,r*1.3,r*.6,dk(f,.2));E(g,x+.02,y-.03,r*1.1,r*.45,dk(f,.1))});R(g,1.22,.5,.05,.9,p.paper);R(g,1.27,1,.58,.4,p.a);heart(g,1.56,1.2,.12,p.paper)}}],
  honey:[{d:1.2,x:1.3,y:3.2,rows:ball(.8).map((r,i)=>[r[0],r[1],i%4>1?1:0]),cols:p=>[p.a,p.c],rod:1},{d:2.1,x:1.55,y:1.7,rows:ball(.36),cols:p=>[p.b],rod:1},{d:.9,x:-1.9,y:3.9,rows:ball(.3),cols:p=>[p.c],rod:1}]},
@@ -116,7 +121,7 @@ const THEMES=[
   {d:2.9,h:1.15,draw(g,p){const l=mix(p.c,'#3f8a55',.7);for(let i=0;i<14;i++)leaf(g,-2.4+i*.37,-.05,.8,i%2?l:dk(l,.2),(i%3-1)*.5);[[-2.1,.5,.3],[-1.55,.35,.26],[-1.05,.55,.24],[-.5,.32,.24],[.05,.46,.27],[.6,.32,.23],[1.1,.54,.26],[1.6,.36,.27],[2.12,.52,.3]].forEach(([x,y,r],i)=>rose(g,x,y,r,[p.a,p.b,p.paper][i%3]))}}],
  honey:[{d:1.7,x:0,y:2.35,rows:heartRows(1.5),cols:p=>[p.a],vanes:44,fan:.42,rod:1}]},
 {id:'city',name:'City at night',for:'a',motif(g,p){C(g,.55,.75,.75,lt(p.b,.3));[[-1.5,1.6],[-.95,2.3],[-.3,1.5],[.3,1.9],[.95,1.3]].forEach(([x,h],i)=>{R(g,x,-1.5,.55,h,i%2?p.a:mix(p.a,p.d,.45));for(let k=0;k<h/.32-1;k++)for(const q of[.12,.32])if((k+i)%3)R(g,x+q,-1.35+k*.32,.12,.16,p.b)});at(g,0,-1.5,.42,0,()=>couple(g,p))},dark:true,
- back(g,p){const s=lum(p.sky)>.2?p.d:p.sky;g.fillStyle=grad(g,7,0,s,mix(s,p.a,.75));g.fillRect(-2.5,0,5,7);stars(g,p.paper,55,3)},
+ back(g,p){const s=lum(p.sky)>.2?p.d:p.sky;if(p.sky2)sky(g,p);else{g.fillStyle=grad(g,7,0,s,mix(s,p.a,.75));g.fillRect(-2.5,0,5,7)}stars(g,p.paper,55,3)},
  layers:[{d:.55,h:4,draw(g,p){const r=rnd(9);let x=-2.5;const f=mix(p.a,p.d,.35);while(x<2.4){const w=.42+r()*.3,h=1.9+r()*1.9;R(g,x,0,w,h,f);if(r()>.6)P(g,[x+w/2-.05,h,x+w/2+.05,h,x+w/2,h+.35],f);for(let y=.4;y<h-.2;y+=.24)for(let q=.09;q<w-.12;q+=.17)if(r()>.55)R(g,x+q,y,.08,.12,p.b);x+=w}}},
   {d:1.5,h:2.6,draw(g,p){const r=rnd(21);let x=-2.5;while(x<2.4){const w=.5+r()*.35,h=(Math.abs(x+.3)<.9?.8:1.3)+r()*.9;R(g,x,0,w,h,mix(p.d,p.a,.22));for(let y=.3;y<h-.2;y+=.3)for(let q=.1;q<w-.14;q+=.2)if(r()>.45)R(g,x+q,y,.1,.15,lt(p.b,.25));x+=w}}},
   {d:2.8,h:2.9,draw(g,p){R(g,-2.5,0,5,.16,mix(p.c,p.d,.6));at(g,0,.08,.98,0,()=>couple(g,p));L(g,'M2 0L2 2.2Q2 2.5 1.72 2.5',p.d,.08);C(g,1.68,2.4,.17,lt(p.b,.4))}}],
@@ -128,12 +133,12 @@ const THEMES=[
   {d:3,h:1.05,draw(g,p){const l=mix(p.c,'#3f8a55',.7);grass(g,.42,l,8);for(let i=0;i<13;i++){const x=-2.3+i*.385,y=.45+(i%3)*.15;L(g,`M${x} 0L${x} ${y}`,dk(l,.25),.03);flower(g,x,y,.17,[p.a,p.b,p.paper][i%3],p.c)}}}],
  honey:[{d:2.3,x:-1.9,y:1.4,rows:ball(.45),cols:p=>[mix(p.c,'#3f8a55',.7)],rod:2},{d:2.3,x:1.9,y:1.4,rows:ball(.45),cols:p=>[mix(p.c,'#3f8a55',.7)],rod:2}]},
 {id:'lanterns',name:'Lantern festival',for:'a',dark:true,motif(g,p){at(g,-.85,.3,.72,0,()=>lantern(g,p,p.a));at(g,.9,.45,.62,0,()=>lantern(g,p,p.c));at(g,.1,-.35,.78,0,()=>lantern(g,p,mix(p.a,p.b,.45)))},
- back(g,p){const s=lum(p.sky)>.2?p.d:p.sky;g.fillStyle=grad(g,7,0,s,mix(s,p.a,.85));g.fillRect(-2.5,0,5,7);stars(g,p.b,50,2);const r=rnd(3);for(let i=0;i<14;i++)at(g,-2.3+r()*4.6,2.6+r()*2.6,.09+r()*.07,0,()=>lantern(g,p,mix(p.b,p.a,.3)))},
+ back(g,p){const s=lum(p.sky)>.2?p.d:p.sky;if(p.sky2)sky(g,p);else{g.fillStyle=grad(g,7,0,s,mix(s,p.a,.85));g.fillRect(-2.5,0,5,7)}stars(g,p.b,50,2);const r=rnd(3);for(let i=0;i<14;i++)at(g,-2.3+r()*4.6,2.6+r()*2.6,.09+r()*.07,0,()=>lantern(g,p,mix(p.b,p.a,.3)))},
  layers:[{d:.6,h:2.9,draw(g,p){const f=mix(p.a,p.d,.5),dome=(x,w,h)=>{R(g,x-w/2,0,w,h,f);B(g,'M-.5 0C-.75 .35 -.35 .6 0 1C.35 .6 .75 .35 .5 0Z',f,x,h,w);B(g,'M-.16 0L-.16 .35Q0 .6 .16 .35L.16 0Z',p.b,x,.2,w*1.1)};R(g,-2.5,0,5,.7,f);dome(0,1.1,1.35);dome(-1.4,.7,1);dome(1.4,.7,1);dome(-2.2,.42,1.4);dome(2.2,.42,1.4)}},
   {d:2.9,h:1.15,draw(g,p){const w=mix(p.a,p.d,.6);R(g,-2.5,0,5,.24,w);for(const[x,s]of[[-1.7,.8],[0,1],[1.7,.8]]){E(g,x,.2,.8*s,.13,mix(p.c,p.d,.3));for(const a of[-1.1,1.1,-.7,.7,-.35,.35,0])leaf(g,x,.12,.8*s,Math.abs(a)>.9?dk(p.a,.05):a?lt(p.a,.2):lt(p.a,.4),a);C(g,x,.32,.09,p.b)}}}],
  honey:[{d:1,x:-1.35,y:3.6,rows:lanternRows(.72),cols:p=>[p.a,p.b],glow:1,rod:1},{d:.9,x:1.4,y:3.9,rows:lanternRows(.68),cols:p=>[p.b,p.a],glow:1,rod:1},{d:1.7,x:.15,y:2.9,rows:lanternRows(.82),cols:p=>[mix(p.a,p.b,.5),p.b],glow:1,rod:1},{d:2.3,x:-1.6,y:1.75,rows:lanternRows(.45),cols:p=>[p.b,p.a],glow:1,rod:1},{d:2.3,x:1.75,y:1.9,rows:lanternRows(.48),cols:p=>[p.a,p.b],glow:1,rod:1}]},
 {id:'toast',name:'Champagne toast',for:'a',motif(g,p){at(g,-.62,-.15,1.05,-.2,()=>flute(g,p));at(g,.62,-.15,1.05,.2,()=>flute(g,p));star(g,0,1.5,.24,p.b,4,.3);star(g,-.45,1.62,.12,p.b,4,.3);star(g,.42,1.7,.14,p.b,4,.3)},
- back(g,p){sky(g,p,.1);const k=mix(p.sky,p.b,.4);for(let y=0;y<9;y++)for(let x=0;x<6;x++){const X=-2.5+x+(y%2)*.5,Y=4.6-y*.55;for(let i=4;i>0;i--)C(g,X,Y,i*.125,i%2?k:mix(p.sky,p.paper,.12))}g.fillStyle=k;g.fillRect(-2.5,5.08,5,.04)},
+ back(g,p){sky(g,p,.1);const k=p.sky2?p.b+'30':mix(p.sky,p.b,.4);for(let y=0;y<9;y++)for(let x=0;x<6;x++){const X=-2.5+x+(y%2)*.5,Y=4.6-y*.55;for(let i=4;i>0;i--)C(g,X,Y,i*.125,i%2?k:soft(p,p.sky,.12))}g.fillStyle=k;g.fillRect(-2.5,5.08,5,.04)},
  layers:[{d:1.7,h:4.3,draw(g,p){at(g,-.72,1.72,1.42,-.17,()=>flute(g,p));at(g,.72,1.72,1.42,.17,()=>flute(g,p));star(g,0,3.85,.3,p.b,4,.28);star(g,-.42,4.02,.14,p.b,4,.3);star(g,.45,4.05,.15,p.b,4,.3)}},
   {d:3,h:1.05,draw(g,p){const l=mix(p.c,'#3f8a55',.7);for(const s of[-1,1]){for(let i=0;i<7;i++)leaf(g,s*(.7+i*.3),.12,.72,i%2?l:dk(l,.2),-s*(.4+(i%3)*.4));rose(g,s*1.15,.36,.28,p.a);rose(g,s*1.7,.5,.34,p.paper);rose(g,s*2.2,.34,.27,p.a)}B(g,'M0 0L-.55 .28L-.55 -.16ZM0 0L.55 .28L.55 -.16Z',p.a,0,.3);C(g,0,.32,.12,dk(p.a,.15))}}],
  honey:[{d:1,x:-1.8,y:3.7,rows:ball(.42),cols:p=>[p.b],rod:1},{d:.9,x:1.85,y:3.4,rows:ball(.5),cols:p=>[p.a],rod:1},{d:1.3,x:-1.95,y:2.3,rows:ball(.3),cols:p=>[p.paper],rod:1},{d:1.3,x:1.95,y:2.1,rows:ball(.27),cols:p=>[p.b],rod:1},{d:.8,x:0,y:4.7,rows:ball(.32),cols:p=>[p.paper],rod:1}]},
@@ -159,7 +164,7 @@ const ROLES=[['sky','Backdrop'],['a','Main'],['b','Second'],['c','Accent'],['d',
 
 /* ---- cover layouts, drawn on the 5 x 7 front ---- */
 const COVERS=[
-{id:'pic',name:'Picture',draw(g,p,t,T){const bg=t.dark&&lum(p.sky)>.2?p.d:p.sky;R(g,-2.5,0,5,7,bg);R(g,-2.22,.28,4.44,6.44,p.paper,.12);R(g,-2.1,.4,4.2,6.2,bg,.06);g.save();g.beginPath();g.rect(-2.1,.4,4.2,6.2);g.clip();rays(g,0,3.9,mix(bg,p.paper,t.dark?.07:.25),22);g.restore();at(g,0,4,1.12,0,()=>t.motif(g,p));T.title(0,1.75,3.8,1.5,readable(bg,p.d,p.paper));T.name(0,.76,3.6,.42,readable(bg,p.d,p.paper))}},
+{id:'pic',name:'Picture',draw(g,p,t,T){const bg=ground(t,p),ti=tint(p,bg,.75,.6,.5);paint(g,p,-2.5,0,5,7,bg);R(g,-2.22,.28,4.44,6.44,p.paper,.12);paint(g,p,-2.1,.4,4.2,6.2,bg,.06);g.save();g.beginPath();g.rect(-2.1,.4,4.2,6.2);g.clip();rays(g,0,3.9,soft(p,bg,t.dark?.07:.25),22);g.restore();at(g,0,4,1.12,0,()=>t.motif(g,p));T.title(0,1.75,3.8,1.5,readable(ti,p.d,p.paper));T.name(0,.76,3.6,.42,readable(ti,p.d,p.paper))}},
 {id:'pattern',name:'Pattern',draw(g,p,t,T){const bg=mix(p.a,p.sky,.12);R(g,-2.5,0,5,7,bg);for(let y=0;y<6;y++)for(let x=0;x<5;x++)at(g,-2.5+x*1.25+(y%2)*.62,.55+y*1.2,.29,(x+y)%2?.15:-.15,()=>t.motif(g,{...p,a:mix(p.a,p.paper,.55)}));R(g,-1.9,2.15,3.8,2.7,p.paper,.2);g.strokeStyle=p.a;g.lineWidth=.05;g.strokeRect(-1.74,2.31,3.48,2.38);T.title(0,3.75,3.1,1.35,readable(p.paper,p.a,p.d));T.name(0,2.72,3,.42,readable(p.paper,p.d))}},
 {id:'type',name:'Big letters',draw(g,p,t,T){R(g,-2.5,0,5,7,p.b);R(g,-2.5,0,5,1.5,p.a);T.title(0,4.35,4.5,4.4,readable(p.b,p.d,p.paper),1);at(g,1.55,1.5,.55,.1,()=>t.motif(g,{...p,a:mix(p.a,p.paper,.2)}));T.name(-.55,.72,3,.55,readable(p.a,p.paper,p.d))}},
 {id:'badge',name:'Badge',draw(g,p,t,T,s){R(g,-2.5,0,5,7,p.c);rays(g,0,4.1,mix(p.c,p.paper,.18),28);star(g,0,4.1,2.12,p.paper,22,.9);C(g,0,4.1,1.76,p.a);if(s.num)T.number(0,4.1,2.6,1.9,readable(p.a,p.paper,p.d));else at(g,0,4.1,.82,0,()=>t.motif(g,{...p,a:mix(p.a,p.paper,.45)}));B(g,'M-2.5 .55L2.5 .55L2.5 2.05L-2.5 2.05Z',p.d);T.title(0,1.3,4.5,1.15,readable(p.d,p.paper));T.name(0,.27,3.8,.36,readable(p.c,p.d,p.paper))}},

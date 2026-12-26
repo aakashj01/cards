@@ -10,29 +10,26 @@ const FOIL=[['none','Paper ink'],['gold','Gold foil'],['silver','Silver foil'],[
 const CONF=[['confetti','Confetti'],['hearts','Hearts'],['stars','Stars'],['petals','Petals'],['snow','Snow'],['none','Nothing']];
 const LIGHT=[['day','Daylight'],['golden','Golden hour'],['night','Lamplight']];
 const TUNE=[['bday','Happy Birthday'],['canon','Canon in D'],['march','Wedding March'],['joy','Ode to Joy'],['elise','Für Elise'],['none','No music']];
-const WORDS={
-b:{title:['Happy Birthday','Hip hip hooray!','Another trip around the sun','Party time!','You’re how old?','Born to sparkle'],inside:['Make a wish!','Hooray for you!','Today is yours','Cake first','Let’s celebrate','Best day ever'],
-msg:[['Warm','I hope today brings you everything you’ve been hoping for, and a slice of cake big enough to share. The world is so much better with you in it.'],['Funny','You’re not getting older, you’re getting more expensive to put candles on for. Eat the cake. Take the nap. Answer to nobody today.'],['Best friend','Thank you for every late-night call, terrible joke and perfect piece of advice. Here’s to another year of getting into trouble together.'],['Family','Watching you become who you are has been one of the great joys of my life. I’m so proud of you, today and every day.'],['For a child','You are kind, clever and very, very good at being you. I hope your day is full of balloons, games and far too much icing!'],['Short','Wishing you a day as brilliant as you are.']]},
-a:{title:['Happy Anniversary','Still my favourite','Here’s to us','Two of a kind','Better together','To the happy couple'],inside:['To many more','Always you','Love looks good on you','Then, now, always','Cheers to you two','My favourite story'],
-msg:[['To my love','Of all the days I’ve lived, the best ones have you in them. Thank you for the laughter, the patience and the quiet mornings. I’d choose you again, every time.'],['To a couple','You two make love look easy, though we know it takes heart, humour and a lot of shared snacks. Wishing you many more years of happiness together.'],['To parents','Thank you for showing us what love looks like on ordinary days. Everything good in our family started with the two of you.'],['Funny','Another year, and you still haven’t traded me in. I promise to keep stealing the blanket and to love you more than ever.'],['First year','One whole year of being officially us! Here’s to the adventures we’ve had and all the ones we haven’t planned yet.'],['Short','Here’s to the two of you, today and always.']]}};
 const NAMES={b:{sign:'Lots of love,'},a:{sign:'With all my love,'}};
-const def=()=>({o:'b',theme:'cake',cover:'pic',pal:0,cols:null,tf:0,mf:0,foil:'none',conf:'confetti',light:'day',tune:'bday',to:'Maya',from:'Sam',title:WORDS.b.title[0],inside:WORDS.b.inside[0],msg:WORDS.b.msg[0][1],greet:'Dear',sign:'Lots of love,',num:''});
+const def=()=>({o:'b',theme:'cake',cover:'pic',pal:0,cols:null,tf:0,mf:0,foil:'none',conf:'confetti',light:'day',tune:'bday',to:'Maya',from:'Sam',title:'Happy Birthday',inside:'Make a wish!',msg:'I hope today brings you everything you’ve been hoping for, and a slice of cake big enough to share. The world is so much better with you in it.',greet:'Dear',sign:'Lots of love,',num:'',sky2:'',skyS:'down',desk2:'',deskS:'down'});
 let S=def();
 const theme=()=>THEMES.find(t=>t.id===S.theme)||THEMES[0];
-const pal=()=>{const b=PALETTES[S.pal]||PALETTES[0],o={};for(const[k]of ROLES)o[k]=b[k];o.desk=deskFrom(b);if(S.cols)ROLES.forEach(([k],i)=>{if(S.cols[i])o[k]=S.cols[i]});return o};
+const pal=()=>{const b=PALETTES[S.pal]||PALETTES[0],o={};for(const[k]of ROLES)o[k]=b[k];o.desk=deskFrom(b);if(S.cols)ROLES.forEach(([k],i)=>{if(S.cols[i])o[k]=S.cols[i]});for(const k of['sky2','skyS','desk2','deskS'])o[k]=S[k];return o};
 
 /* ================= card <-> link =================
    Links store list positions, so only ever add themes, colours, fonts and so on to the END of their lists. */
 const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const ix=(l,v)=>Math.max(0,l.findIndex(q=>(q.id??q[0])===v));
-function encode(){const u=[1,S.o==='a'?1:0,ix(THEMES,S.theme),ix(COVERS,S.cover),S.pal,S.tf,S.mf,ix(FOIL,S.foil),ix(CONF,S.conf),ix(LIGHT,S.light),ix(TUNE,S.tune)];
- const s=[u.map(n=>n.toString(36)).join(''),S.cols?S.cols.map(c=>c?c.slice(1):'').join(','):'',S.to,S.from,S.title,S.inside,S.msg,S.greet,S.sign,S.num].join('\u001f');
+const GS=['down','diag','glow'];
+/* version 1 has ten parts; version 2 adds an eleventh for gradients */
+function encode(){const g2=S.sky2||S.desk2,u=[g2?2:1,S.o==='a'?1:0,ix(THEMES,S.theme),ix(COVERS,S.cover),S.pal,S.tf,S.mf,ix(FOIL,S.foil),ix(CONF,S.conf),ix(LIGHT,S.light),ix(TUNE,S.tune)];
+ const s=[u.map(n=>n.toString(36)).join(''),S.cols?S.cols.map(c=>c?c.slice(1):'').join(','):'',S.to,S.from,S.title,S.inside,S.msg,S.greet,S.sign,S.num,...(g2?[[S.sky2.slice(1),GS.indexOf(S.skyS),S.desk2.slice(1),GS.indexOf(S.deskS)].join(',')]:[])].join('\u001f');
  let n=1n;for(const b of new TextEncoder().encode(s))n=n*256n+BigInt(b);let o='';while(n>0n){o=B62[Number(n%62n)]+o;n/=62n}return o}
 function decode(h){try{const m=/^#?(?:[a-z0-9-]*-)?([0-9A-Za-z]{8,4000})$/.exec(h);if(!m)return null;let n=0n;for(const c of m[1])n=n*62n+BigInt(B62.indexOf(c));const by=[];while(n>1n){by.unshift(Number(n%256n));n/=256n}
- const f=new TextDecoder().decode(new Uint8Array(by)).split('\u001f');if(f.length!==10)return null;const u=[...f[0]].map(c=>parseInt(c,36));if(u[0]!==1)return null;const g=(l,i)=>{const q=l[u[i]]||l[0];return q.id??q[0]};
- return clean({o:u[1]?'a':'b',theme:g(THEMES,2),cover:g(COVERS,3),pal:u[4],tf:u[5],mf:u[6],foil:g(FOIL,7),conf:g(CONF,8),light:g(LIGHT,9),tune:g(TUNE,10),cols:f[1]?f[1].split(',').map(c=>c?'#'+c:''):null,to:f[2],from:f[3],title:f[4],inside:f[5],msg:f[6],greet:f[7],sign:f[8],num:f[9]})}catch{return null}}
+ const f=new TextDecoder().decode(new Uint8Array(by)).split('\u001f');const u=[...f[0]].map(c=>parseInt(c,36));if(f.length!==(u[0]===2?11:10)||u[0]!==1&&u[0]!==2)return null;const[k1,s1,k2,s2]=(f[10]||'').split(',');const g=(l,i)=>{const q=l[u[i]]||l[0];return q.id??q[0]};
+ return clean({o:u[1]?'a':'b',theme:g(THEMES,2),cover:g(COVERS,3),pal:u[4],tf:u[5],mf:u[6],foil:g(FOIL,7),conf:g(CONF,8),light:g(LIGHT,9),tune:g(TUNE,10),cols:f[1]?f[1].split(',').map(c=>c?'#'+c:''):null,to:f[2],from:f[3],title:f[4],inside:f[5],msg:f[6],greet:f[7],sign:f[8],num:f[9],sky2:k1?'#'+k1:'',skyS:GS[s1]||'down',desk2:k2?'#'+k2:'',deskS:GS[s2]||'down'})}catch{return null}}
 function clean(x){const d=def(),o={...d};if(!x||typeof x!=='object')return o;for(const k in d)if(typeof d[k]==='string'&&typeof x[k]==='string')o[k]=x[k].slice(0,400);
- o.o=x.o==='a'?'a':'b';const has=(l,k)=>{if(!l.some(q=>(q.id??q[0])===o[k]))o[k]=d[k]};has(THEMES,'theme');has(COVERS,'cover');has(FOIL,'foil');has(CONF,'conf');has(LIGHT,'light');has(TUNE,'tune');
+ o.o=x.o==='a'?'a':'b';const has=(l,k)=>{if(!l.some(q=>(q.id??q[0])===o[k]))o[k]=d[k]};has(THEMES,'theme');has(COVERS,'cover');has(FOIL,'foil');has(CONF,'conf');has(LIGHT,'light');has(TUNE,'tune');for(const k of['sky2','desk2'])if(!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]='';for(const k of['skyS','deskS'])if(!GS.includes(o[k]))o[k]='down';
  for(const[k,l]of[['pal',PALETTES],['tf',TF],['mf',MF]])o[k]=Number.isInteger(x[k])&&l[x[k]]?x[k]:0;
  o.cols=Array.isArray(x.cols)?ROLES.map((_,i)=>/^#[0-9a-f]{6}$/i.test(x.cols[i])?x.cols[i]:''):null;return o}
 /* Every card gets its own address on the card page, never the maker's: .../c/#for-maya-<the whole card> */
@@ -57,7 +54,7 @@ let g_;
 const cv=(w,h,s)=>{const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const g=c.getContext('2d');g.setTransform(s,0,0,-s,c.width/2,c.height);return[c,g]};
 const reset=(c,g,h)=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);const s=c.height/h;g.setTransform(s,0,0,-s,c.width/2,c.height)};
 function drawCover(g,t=theme(),p=pal(),c=COVERS.find(k=>k.id===S.cover)){g_=g;g.save();c.draw(g,p,t,kit(),S);g.restore()}
-function drawBack(g){const t=theme(),p=pal();g.save();t.back(g,p);g.restore();const bg=t.dark&&lum(p.sky)>.2?p.d:p.sky;
+function drawBack(g){const t=theme(),p=pal();g.save();t.back(g,p);g.restore();const bg=tint(p,ground(t,p),.15,.42,.3);
  const bunt=t.id==='cake'||t.id==='pets';put(g,S.inside,0,bunt?5.55:5.95,4.4,bunt?1:1.35,s=>fnt(TF,S.tf,s),foil(readable(bg,p.d,p.paper)),{max:.95})}
 function drawLetter(g){const p=pal();R(g,-2.5,0,5,7,p.paper);const ink=readable(p.paper,p.d);R(g,-2.5,3.5,5,3.5,mix(p.paper,p.c,.22));R(g,-2.5,3.47,5,.05,mix(p.paper,p.c,.5));
  const hello=[S.greet,S.to].map(s=>s.trim()).filter(Boolean).join(' ');const f=s=>fnt(MF,S.mf,s);
@@ -118,11 +115,12 @@ function build(){for(const q of pops)card.remove(q.g);bin.forEach(o=>o.dispose()
    if(topper){const n=sheet(1.7,1.15,c=>{const f=s=>fnt(TF,S.tf,s);c.save();c.lineJoin='round';put(c,S.num,0,.62,1.5,1,f,p.a,{max:1});c.restore()},260);n.position.set(0,2.16,.02);g.add(n);const st=new T3.Mesh(keep(new T3.PlaneGeometry(.05,.4)),keep(lam({color:col(p.d),side:T3.DoubleSide})));st.position.y=2.2;g.add(st)}}});
  lit=!!flames.length;edgeM.color=col(mix(p.paper,p.sky,.12));buildEnv();lights();pose();redraw();wake()}
 function redraw(){reset(coverC,coverG,7);drawCover(coverG);reset(backC,backG,7);drawBack(backG);reset(letC,letG,7);drawLetter(letG);coverT.needsUpdate=backT.needsUpdate=letT.needsUpdate=true;drawEnv();wake()}
-function lights(){const p=pal();let d=p.desk;const m=S.light;lamp.intensity=0;
+const deskC=document.createElement('canvas');deskC.width=96;deskC.height=192;const deskT=tex(deskC);
+function lights(){const p=pal();let d=p.desk,d2=p.desk2;const m=S.light;lamp.intensity=0;
  if(m==='day'){hemi.color.set('#fff');hemi.groundColor.set('#efe6ea');hemi.intensity=.6;sun.color.set('#fff');sun.intensity=.62;sun.position.set(-5,11,9);floor.material.opacity=.15}
- else if(m==='golden'){hemi.color.set('#ffe9d2');hemi.groundColor.set('#f4b48c');hemi.intensity=.5;sun.color.set('#ffb765');sun.intensity=.85;sun.position.set(-9,8,8);floor.material.opacity=.22;d=mix(d,'#e8874a',.28)}
- else{hemi.color.set('#aab6ff');hemi.groundColor.set('#4a3a6a');hemi.intensity=.38;sun.color.set('#c9d2ff');sun.intensity=.2;sun.position.set(5,12,8);lamp.intensity=1.05;floor.material.opacity=.45;d=mix(d,'#120d2a',.66)}
- scene.background=new T3.Color(d);const st=document.documentElement.style;st.setProperty('--stage',d);st.setProperty('--onstage',readable(d,'#1a1016','#ffffff'))}
+ else if(m==='golden'){hemi.color.set('#ffe9d2');hemi.groundColor.set('#f4b48c');hemi.intensity=.5;sun.color.set('#ffb765');sun.intensity=.85;sun.position.set(-9,8,8);floor.material.opacity=.22;d=mix(d,'#e8874a',.28);if(d2)d2=mix(d2,'#e8874a',.28)}
+ else{hemi.color.set('#aab6ff');hemi.groundColor.set('#4a3a6a');hemi.intensity=.38;sun.color.set('#c9d2ff');sun.intensity=.2;sun.position.set(5,12,8);lamp.intensity=1.05;floor.material.opacity=.45;d=mix(d,'#120d2a',.66);if(d2)d2=mix(d2,'#120d2a',.66)}
+ if(d2){const g=deskC.getContext('2d'),glow=p.deskS==='glow',k=glow?g.createRadialGradient(48,90,4,48,90,120):p.deskS==='diag'?g.createLinearGradient(0,0,96,192):g.createLinearGradient(0,0,0,192);k.addColorStop(0,glow?d2:d);k.addColorStop(1,glow?d:d2);g.fillStyle=k;g.fillRect(0,0,96,192);deskT.needsUpdate=true;scene.background=deskT}else scene.background=new T3.Color(d);const st=document.documentElement.style;st.setProperty('--stage',d);st.setProperty('--onstage',readable(d,'#1a1016','#ffffff'));st.setProperty('--onstage2',readable(d2?p.deskS==='glow'?mix(d,d2,.25):d2:d,'#1a1016','#ffffff'))}
 
 /* ================= envelope ================= */
 const env=new T3.Group();env.visible=false;scene.add(env);const flap=new T3.Group();const[envC,envG]=cv(5.5,7.5,130),envT=tex(envC),[flC,flG]=cv(5.5,4.4,130),flT=tex(flC);const envBack=lam({color:0xffffff}),envIn=lam({color:0xffffff});

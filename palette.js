@@ -1,0 +1,15 @@
+/* Colour sets grown from one colour, and ready-made gradients. Works in OKLCH so every hue gets the same visual weight. */
+const toLch=h=>{const[r,g,b]=hex(h).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b),A=1.9779984951*l-2.428592205*m+.4505937099*s,B_=.0259040371*l+.7827717662*m-.808675766*s;return[.2104542553*l+.793617785*m-.0040720468*s,Math.hypot(A,B_),Math.atan2(B_,A)*180/Math.PI]};
+const lch=(L_,C_,h)=>{for(let c=C_;;c-=.004){const a=Math.cos(h*Math.PI/180)*c,b=Math.sin(h*Math.PI/180)*c,l=(L_+.3963377774*a+.2158037573*b)**3,m=(L_-.1055613458*a-.0638541728*b)**3,s=(L_-.0894841775*a-1.291485548*b)**3,v=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+ if(c<=0||v.every(x=>x>=-.0005&&x<=1.0005))return'#'+v.map(x=>{x=Math.min(1,Math.max(0,x));return Math.round((x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)*255).toString(16).padStart(2,'0')}).join('')}};
+const hsv=(h,s,v)=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join('');
+const toHsv=c=>{const[r,g,b]=hex(c).map(v=>v/255),M=Math.max(r,g,b),d=M-Math.min(r,g,b);return[d?((M===r?(g-b)/d:M===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360:0,M?d/M:0,M]};
+const MATCH=[['contrast','Opposites',[180,150]],['near','Neighbours',[42,-42]],['three','Three-way',[120,240]],['one','One colour',[0,0]]];
+const MOOD=[['light','Light'],['bold','Bold'],['deep','Deep']];
+/* yellows only look yellow when light, so lift them */
+const lift=(L_,h)=>{const d=Math.abs(((h-95)%360+540)%360-180);return d<50?L_+(.84-L_)*Math.cos(d/50*Math.PI/2)*(L_<.84?1:0):L_};
+/* returns colours in ROLES order: backdrop, main, second, accent, deep, paper, table */
+function makeSet(c,match,mood){const[L0,C0,h]=toLch(c),k=Math.min(1,C0/.11),[x,y]=MATCH.find(m=>m[0]===match)[2],one=match==='one',cap=(v,a,z)=>Math.min(z,Math.max(a,v)),a=lch(lift(mood==='deep'?cap(L0,.6,.74):cap(L0,.48,.68),h),Math.max(C0,.1*k),h);
+ const b=lch(mood==='bold'?.91:.83,(one?.07:.125)*k,h+x),cc=lch(one?.44:lift(.67,h+y),.14*k,h+y),paper=lch(.985,.009*k,h),d=lch(mood==='deep'?.17:.27,(mood==='deep'?.05:.08)*k,h);
+ const sky=mood==='light'?lch(.905,.055*k,h):mood==='bold'?lch(.79,.13*k,h+(one?0:x>0?14:-14)):lch(.3,.09*k,h);return[sky,a,b,cc,d,paper,mood==='deep'?lch(.5,.11*k,h+y):mix(cc,paper,.12)]}
+const GRADS=[['Sunrise','#ffd26e','#ff7a8a'],['Haldi','#ffe14d','#f28a1c'],['Gulabi','#ffc4dd','#e0457b'],['Kesar','#ffb347','#d6334c'],['Peach','#ffe3c7','#ff9e80'],['Mehndi','#d3de84','#4d7c3a'],['Mint','#d4f7e4','#57c2a0'],['Lagoon','#8ee3ef','#1f7a8c'],['Ice','#f2f9ff','#9ec6ee'],['Candy','#a7d8ff','#ffb3e1'],['Champagne','#fbf0d6','#dcb56a'],['Rose gold','#f7d9cf','#c07a74'],['Berry','#7a1047','#e8577e'],['Dusk','#3b2a7a','#ff8f6b'],['Royal','#1b2a6b','#7a4fc9'],['Night','#0b1030','#3f4fa8']];
