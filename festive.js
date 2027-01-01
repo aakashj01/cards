@@ -9,7 +9,7 @@ const OCC=[
 ['ho',{name:'Holi',file:'holi',sign:'With love and colour,',pal:'Gulal',tune:'holi',conf:'gulal',theme:'colours',also:['bolly','peacock','ladoo','balloons','elephants']}],
 ['ei',{name:'Eid',file:'eid',sign:'With warm wishes,',pal:'Crescent',tune:'rubab',conf:'stars',theme:'crescent',also:['lanterns','peacock','ladoo']}],
 ['ra',{name:'Raksha Bandhan',file:'raksha-bandhan',sign:'With love always,',pal:'Mango',tune:'sitar',conf:'petals',theme:'rakhi',also:['ladoo','peacock','auto','kites','pets']}],
-['in',{name:'Independence Day',file:'independence-day',sign:'Jai Hind,',pal:'Tricolour',tune:'parade',conf:'tricolour',theme:'tiranga',also:['parade','kites','peacock']}],
+['in',{name:'Independence Day',file:'independence-day',sign:'Jai Hind,',pal:'Tricolour',tune:'tiranga',conf:'tricolour',theme:'tiranga',also:['parade','kites','peacock']}],
 ['di',{name:'Diwali',file:'diwali',sign:'With love and light,',pal:'Diya glow',tune:'deepavali',conf:'stars',theme:'diyas',also:['lanterns','ladoo','elephants','peacock']}],
 ['xm',{name:'Christmas',file:'christmas',sign:'With love and cheer,',pal:'Evergreen',tune:'jingle',conf:'snow',theme:'tree',also:['city','toast','sky','pets']}],
 ];

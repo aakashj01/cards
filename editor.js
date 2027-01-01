@@ -14,8 +14,11 @@ function reveal(row,el){if(el)row.scrollLeft=Math.max(0,el.offsetLeft-row.client
 /* themes made for two stay out of Birthday; classic and Indian ones take turns so neither hides at the end */
 const FOR_TWO=['hearts','city','arch','mandap','elephants','chai','scooter'];
 const themesFor=o=>occ(o).also?[...THEMES.filter(t=>t.for===o),...occ(o).also.map(id=>THEMES.find(t=>t.id===id))]:[o,o==='b'?'a':'b'].flatMap(w=>{const l=THEMES.filter(t=>t.for===w&&(o==='a'||!FOR_TWO.includes(t.id))),A=l.filter(t=>!t.desi),B=l.filter(t=>t.desi);return Array.from({length:Math.max(A.length,B.length)},(_,i)=>[A[i],B[i]]).flat().filter(Boolean)});
-const TUNE_ORDER=['bday','desi','shehnai','sitar','santoor','dhol','bansuri','holi','deepavali','rubab','parade','canon','march','joy','elise','auld','jingle','none'].map(k=>TUNE.find(q=>q[0]===k));
-/* a festival's own colours and tune come first in their rows */
+/* the tunes that suit each occasion, best first; the rest wait behind "All tunes" */
+const SUITS={b:['bday','desi','fellow','uke','masti','dhol','joy'],a:['canon','march','piano','sarangi','green','shehnai','sitar','santoor','danube'],ny:['auld','countdown','danube','masti','joy'],re:['parade','tiranga','subah','bansuri'],ho:['holi','dholak','masti','dhol','desi'],ei:['rubab','sufi','sarangi','santoor'],ra:['sitar','jhoola','uke','shehnai','dholak'],in:['tiranga','parade','subah','bansuri'],di:['deepavali','aarti','shehnai','santoor','sufi','masti'],xm:['jingle','silent','deck','green','joy']};
+let allTunes=false;
+const tuneList=()=>{const on=SUITS[S.o],l=allTunes?[...on,...TUNE.map(q=>q[0]).filter(k=>!on.includes(k)&&k!=='none')]:on.includes(S.tune)||S.tune==='none'?on:[...on,S.tune];return[...l,'none'].map(k=>TUNE.find(q=>q[0]===k))};
+/* a festival's own colours come first */
 const first=(list,hit)=>occ(S.o).also?[...list.filter(hit),...list.filter(q=>!hit(q))]:list;
 const palOf=o=>PALETTES.findIndex(q=>q.name===occ(o).pal);
 $('occ').replaceChildren(...OCC.map(([k,q])=>{const b=btn('chip',false,()=>occasion(k));b.dataset.o=k;b.textContent=q.name;return b}));
@@ -27,7 +30,8 @@ function sync(){const p=pal();
  $('pals').replaceChildren(...first(PALETTES.map((q,i)=>[q,i]),e=>e[1]===palOf(S.o)).map(([q,i])=>{const b=btn('pal',i===S.pal&&!S.cols,()=>{change({pal:i,cols:null,...FLAT});sync()});const s=document.createElement('span');for(const k of['sky','a','b','c','d']){const e=document.createElement('i');e.style.background=q[k];s.append(e)}b.append(s,q.name);return b}));
  $('cols').replaceChildren(...ROLES.map(([k,l],i)=>{const w=document.createElement('label'),n=document.createElement('input');n.type='color';n.id='c-'+k;n.value=p[k];n.oninput=()=>{const c=S.cols?[...S.cols]:ROLES.map(()=>'');c[i]=n.value;change({cols:c})};n.onchange=sync;w.append(n,l);return w}));
  const row=(id,arr,key,val,fn)=>{const r=$(id),x=r.scrollLeft;r.replaceChildren(...arr.map((q,i)=>{const v=val(q,i),b=btn('chip',S[key]===v,()=>{change({[key]:v},'text');fn?.(v);sync()});b.textContent=q[1];if(key==='tf'||key==='mf'){b.classList.add('f');b.style.fontFamily=`"${q[0]}"`;b.style.fontWeight=q[2]===600?600:400}return b}));r.scrollLeft=x};
- row('tf',TF,'tf',(q,i)=>i,()=>{fonts();if(S.num)change({});if(st.view==='letter')view('open')});row('mf',MF,'mf',(q,i)=>i,()=>{fonts();view('letter')});row('foil',FOIL,'foil',q=>q[0]);row('conf',CONF,'conf',q=>q[0],()=>{if(st.open<1)view('open');burst()});row('light',LIGHT,'light',q=>q[0],lights);row('tune',first(TUNE_ORDER,q=>q[0]===occ(S.o).tune),'tune',q=>q[0],v=>v==='none'?hush():sing(v));
+ row('tf',TF,'tf',(q,i)=>i,()=>{fonts();if(S.num)change({});if(st.view==='letter')view('open')});row('mf',MF,'mf',(q,i)=>i,()=>{fonts();view('letter')});row('foil',FOIL,'foil',q=>q[0]);row('conf',CONF,'conf',q=>q[0],()=>{if(st.open<1)view('open');burst()});row('light',LIGHT,'light',q=>q[0],lights);row('tune',tuneList(),'tune',q=>q[0],v=>v==='none'?hush():sing(v));
+ {const b=btn('chip more-t',false,()=>{allTunes=!allTunes;sync();$('tune').scrollLeft=0});b.removeAttribute('aria-pressed');b.setAttribute('aria-expanded',allTunes);b.textContent=allTunes?'Show fewer':`All ${TUNE.length-1} tunes`;$('tune').append(b);$('tune').classList.toggle('wrap',allTunes)}
  for(const k of['to','from','title','inside','msg','greet','sign','num'])if($(k).value!==S[k])$(k).value=S[k];$('num-f').hidden=!occ(S.o).num;$('num-l').textContent=occ(S.o).num||'';
  words();colours(p);
  if(tab==='send')$('link').value=$('try').href=cardURL()}
