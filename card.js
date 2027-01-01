@@ -7,10 +7,9 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TF=[['Shrikhand','Shrikhand'],['Chango','Chango'],['Pacifico','Pacifico'],['Great Vibes','Great Vibes'],['Abril Fatface','Abril'],['Limelight','Limelight'],['Fredoka','Fredoka',600],['Caveat Brush','Brush'],['Bungee','Bungee'],['Cormorant Garamond','Cormorant','italic 600']];
 const MF=[['Caveat','Caveat',600],['Kalam','Kalam'],['Patrick Hand','Patrick'],['Homemade Apple','Apple ink'],['Cormorant Garamond','Garamond',600],['Nunito','Nunito',600]];
 const FOIL=[['none','Paper ink'],['gold','Gold foil'],['silver','Silver foil'],['rose','Rose foil']];
-const CONF=[['confetti','Confetti'],['hearts','Hearts'],['stars','Stars'],['petals','Petals'],['snow','Snow'],['none','Nothing']];
+const CONF=[['confetti','Confetti'],['hearts','Hearts'],['stars','Stars'],['petals','Petals'],['snow','Snow'],['none','Nothing'],['tricolour','Tricolour'],['gulal','Gulal']];
 const LIGHT=[['day','Daylight'],['golden','Golden hour'],['night','Lamplight']];
-const TUNE=[['bday','Happy Birthday'],['canon','Canon in D'],['march','Wedding March'],['joy','Ode to Joy'],['elise','Für Elise'],['none','No music'],['desi','Desi Happy Birthday'],['shehnai','Shehnai'],['sitar','Sitar evening'],['santoor','Santoor hills'],['dhol','Dhol beat'],['bansuri','Monsoon flute']];
-const NAMES={b:{sign:'Lots of love,'},a:{sign:'With all my love,'}};
+const TUNE=[['bday','Happy Birthday'],['canon','Canon in D'],['march','Wedding March'],['joy','Ode to Joy'],['elise','Für Elise'],['none','No music'],['desi','Desi Happy Birthday'],['shehnai','Shehnai'],['sitar','Sitar evening'],['santoor','Santoor hills'],['dhol','Dhol beat'],['bansuri','Monsoon flute'],['auld','Auld Lang Syne'],['parade','Parade march'],['holi','Holi folk'],['rubab','Moonlit rubab'],['deepavali','Diwali bells'],['jingle','Jingle Bells']];
 const def=()=>({o:'b',theme:'cake',cover:'pic',pal:0,cols:null,tf:0,mf:0,foil:'none',conf:'confetti',light:'day',tune:'bday',to:'Maya',from:'Sam',title:'Happy Birthday',inside:'Make a wish!',msg:'I hope today brings you everything you’ve been hoping for, and a slice of cake big enough to share. The world is so much better with you in it.',greet:'Dear',sign:'Lots of love,',num:'',sky2:'',skyS:'down',desk2:'',deskS:'down'});
 let S=def();
 const theme=()=>THEMES.find(t=>t.id===S.theme)||THEMES[0];
@@ -22,14 +21,14 @@ const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const ix=(l,v)=>Math.max(0,l.findIndex(q=>(q.id??q[0])===v));
 const GS=['down','diag','glow'];
 /* version 1 has ten parts; version 2 adds an eleventh for gradients */
-function encode(){const g2=S.sky2||S.desk2,u=[g2?2:1,S.o==='a'?1:0,ix(THEMES,S.theme),ix(COVERS,S.cover),S.pal,S.tf,S.mf,ix(FOIL,S.foil),ix(CONF,S.conf),ix(LIGHT,S.light),ix(TUNE,S.tune)];
+function encode(){const g2=S.sky2||S.desk2,u=[g2?2:1,ix(OCC,S.o),ix(THEMES,S.theme),ix(COVERS,S.cover),S.pal,S.tf,S.mf,ix(FOIL,S.foil),ix(CONF,S.conf),ix(LIGHT,S.light),ix(TUNE,S.tune)];
  const s=[u.map(n=>n.toString(36)).join(''),S.cols?S.cols.map(c=>c?c.slice(1):'').join(','):'',S.to,S.from,S.title,S.inside,S.msg,S.greet,S.sign,S.num,...(g2?[[S.sky2.slice(1),GS.indexOf(S.skyS),S.desk2.slice(1),GS.indexOf(S.deskS)].join(',')]:[])].join('\u001f');
  let n=1n;for(const b of new TextEncoder().encode(s))n=n*256n+BigInt(b);let o='';while(n>0n){o=B62[Number(n%62n)]+o;n/=62n}return o}
 function decode(h){try{const m=/^#?(?:[a-z0-9-]*-)?([0-9A-Za-z]{8,4000})$/.exec(h);if(!m)return null;let n=0n;for(const c of m[1])n=n*62n+BigInt(B62.indexOf(c));const by=[];while(n>1n){by.unshift(Number(n%256n));n/=256n}
  const f=new TextDecoder().decode(new Uint8Array(by)).split('\u001f');const u=[...f[0]].map(c=>parseInt(c,36));if(f.length!==(u[0]===2?11:10)||u[0]!==1&&u[0]!==2)return null;const[k1,s1,k2,s2]=(f[10]||'').split(',');const g=(l,i)=>{const q=l[u[i]]||l[0];return q.id??q[0]};
- return clean({o:u[1]?'a':'b',theme:g(THEMES,2),cover:g(COVERS,3),pal:u[4],tf:u[5],mf:u[6],foil:g(FOIL,7),conf:g(CONF,8),light:g(LIGHT,9),tune:g(TUNE,10),cols:f[1]?f[1].split(',').map(c=>c?'#'+c:''):null,to:f[2],from:f[3],title:f[4],inside:f[5],msg:f[6],greet:f[7],sign:f[8],num:f[9],sky2:k1?'#'+k1:'',skyS:GS[s1]||'down',desk2:k2?'#'+k2:'',deskS:GS[s2]||'down'})}catch{return null}}
+ return clean({o:g(OCC,1),theme:g(THEMES,2),cover:g(COVERS,3),pal:u[4],tf:u[5],mf:u[6],foil:g(FOIL,7),conf:g(CONF,8),light:g(LIGHT,9),tune:g(TUNE,10),cols:f[1]?f[1].split(',').map(c=>c?'#'+c:''):null,to:f[2],from:f[3],title:f[4],inside:f[5],msg:f[6],greet:f[7],sign:f[8],num:f[9],sky2:k1?'#'+k1:'',skyS:GS[s1]||'down',desk2:k2?'#'+k2:'',deskS:GS[s2]||'down'})}catch{return null}}
 function clean(x){const d=def(),o={...d};if(!x||typeof x!=='object')return o;for(const k in d)if(typeof d[k]==='string'&&typeof x[k]==='string')o[k]=x[k].slice(0,400);
- o.o=x.o==='a'?'a':'b';const has=(l,k)=>{if(!l.some(q=>(q.id??q[0])===o[k]))o[k]=d[k]};has(THEMES,'theme');has(COVERS,'cover');has(FOIL,'foil');has(CONF,'conf');has(LIGHT,'light');has(TUNE,'tune');for(const k of['sky2','desk2'])if(!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]='';for(const k of['skyS','deskS'])if(!GS.includes(o[k]))o[k]='down';
+ const has=(l,k)=>{if(!l.some(q=>(q.id??q[0])===o[k]))o[k]=d[k]};has(OCC,'o');has(THEMES,'theme');has(COVERS,'cover');has(FOIL,'foil');has(CONF,'conf');has(LIGHT,'light');has(TUNE,'tune');for(const k of['sky2','desk2'])if(!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]='';for(const k of['skyS','deskS'])if(!GS.includes(o[k]))o[k]='down';
  for(const[k,l]of[['pal',PALETTES],['tf',TF],['mf',MF]])o[k]=Number.isInteger(x[k])&&l[x[k]]?x[k]:0;
  o.cols=Array.isArray(x.cols)?ROLES.map((_,i)=>/^#[0-9a-f]{6}$/i.test(x.cols[i])?x.cols[i]:''):null;return o}
 /* Every card gets its own address on the card page, never the maker's: .../c/#for-maya-<the whole card> */
@@ -106,15 +105,16 @@ function honey(h,p){const N=h.vanes||60,G=new T3.Group(),sets=[],M=o=>keep(h.glo
  return G}
 function sheet(w,h,draw,s=PX){const[c,g]=cv(w,h,s);draw(g);const t=keep(tex(c)),G=new T3.Group(),geo=keep(new T3.PlaneGeometry(w,h)),mk=(k)=>keep(lam({map:t,alphaTest:.32,side:T3.DoubleSide,color:k}));
  const a=new T3.Mesh(geo,mk(0xffffff)),b=new T3.Mesh(geo,mk(0xb0a8b0));a.position.set(0,h/2-.07,.012);b.position.set(0,h/2-.07,-.012);a.castShadow=true;a.receiveShadow=true;G.add(a,b);return G}
-function candle(x,y,p,c){const G=new T3.Group();const b=new T3.Mesh(keep(new T3.BoxGeometry(.075,.42,.03)),keep(lam({color:col(c)})));b.position.y=.21;b.castShadow=true;const f=new T3.Mesh(keep(new T3.ShapeGeometry((()=>{const s=new T3.Shape();s.moveTo(0,0);s.bezierCurveTo(.13,.1,.07,.22,0,.36);s.bezierCurveTo(-.07,.22,-.13,.1,0,0);return s})())),keep(new T3.MeshBasicMaterial({color:col('#ffb52e'),side:T3.DoubleSide})));f.position.y=.43;const i=new T3.Mesh(f.geometry,keep(new T3.MeshBasicMaterial({color:col('#fff3c4'),side:T3.DoubleSide})));i.scale.set(.5,.55,1);i.position.z=.006;f.add(i);G.add(b,f);G.position.set(x,y,0);flames.push(f);return G}
+/* k: a bare flame of that size, for diyas */
+function candle(x,y,p,c,k){const G=new T3.Group();const b=new T3.Mesh(keep(new T3.BoxGeometry(.075,.42,.03)),keep(lam({color:col(c)})));b.position.y=.21;b.castShadow=true;b.visible=!k;const f=new T3.Mesh(keep(new T3.ShapeGeometry((()=>{const s=new T3.Shape();s.moveTo(0,0);s.bezierCurveTo(.13,.1,.07,.22,0,.36);s.bezierCurveTo(-.07,.22,-.13,.1,0,0);return s})())),keep(new T3.MeshBasicMaterial({color:col('#ffb52e'),side:T3.DoubleSide})));f.position.y=k?0:.43;const i=new T3.Mesh(f.geometry,keep(new T3.MeshBasicMaterial({color:col('#fff3c4'),side:T3.DoubleSide})));i.scale.set(.5,.55,1);i.position.z=.006;f.add(i);G.add(b,f);G.position.set(x,y,0);if(k)G.scale.setScalar(k);flames.push(f);return G}
 function build(){for(const q of pops)card.remove(q.g);bin.forEach(o=>o.dispose());bin=[];pops=[];flames=[];const t=theme(),p=pal();
  t.layers.forEach((l,i)=>{const g=sheet(5,l.h,c=>l.draw(c,p));pops.push({g,d:l.d,y:0,off:.02+i*.012});card.add(g);
   for(const x of[-1.1,1.1]){const s=new T3.Group(),m=new T3.Mesh(keep(new T3.PlaneGeometry(.3,l.d)),keep(lam({color:col(mix(p.paper,p.c,.22)),side:T3.DoubleSide})));m.position.y=l.d/2;s.add(m);s.position.set(x,Math.min(.3,l.h*.25),.01);pops.push({g:s,strut:1});card.add(s)}});
  t.honey.forEach((h,i)=>{const g=honey(h,p);pops.push({g,d:h.d,x:h.x,y:h.y,off:.05+i*.006,h:1});card.add(g);
-  h.candles?.forEach(([x,y])=>g.add(candle(x,y,p,p.a)));
+  h.candles?.forEach(([x,y,k])=>g.add(candle(x,y,p,p.a,k)));if(h.star){const s=sheet(.9,.9,c=>star(c,0,.45,.43,p.b));s.position.set(0,h.star-.1,.02);g.add(s)}
   if(t.candles){const topper=S.num.trim();const cs=[p.a,p.b,p.c];const spots=topper?[[-.8,1.5],[.8,1.5],[-1.12,.82],[1.12,.82]]:[[-.36,2.14],[0,2.14],[.36,2.14],[-.8,1.5],[.8,1.5]];spots.forEach(([x,y],k)=>g.add(candle(x,y,p,cs[k%3])));
    if(topper){const n=sheet(1.7,1.15,c=>{const f=s=>fnt(TF,S.tf,s);c.save();c.lineJoin='round';put(c,S.num,0,.62,1.5,1,f,p.a,{max:1});c.restore()},260);n.position.set(0,2.16,.02);g.add(n);const st=new T3.Mesh(keep(new T3.PlaneGeometry(.05,.4)),keep(lam({color:col(p.d),side:T3.DoubleSide})));st.position.y=2.2;g.add(st)}}});
- lit=!!flames.length;edgeM.color=col(mix(p.paper,p.sky,.12));buildEnv();lights();pose();redraw();wake()}
+ lit=!!flames.length&&!(mode==='play'&&t.kindle);edgeM.color=col(mix(p.paper,p.sky,.12));buildEnv();lights();pose();redraw();wake()}
 function redraw(){reset(coverC,coverG,7);drawCover(coverG);reset(backC,backG,7);drawBack(backG);reset(letC,letG,7);drawLetter(letG);coverT.needsUpdate=backT.needsUpdate=letT.needsUpdate=true;drawEnv();wake()}
 const deskC=document.createElement('canvas');deskC.width=96;deskC.height=192;const deskT=tex(deskC);
 function lights(){const p=pal();let d=p.desk,d2=p.desk2;const m=S.light;lamp.intensity=0;
@@ -160,9 +160,9 @@ const MAX=190,bits={live:0,p:[]},bitM=new T3.MeshBasicMaterial({side:T3.DoubleSi
 function shape(kind){const s=new T3.Shape();if(kind==='hearts'){s.moveTo(0,-.12);s.bezierCurveTo(-.07,-.06,-.14,0,-.14,.055);s.bezierCurveTo(-.14,.13,-.03,.14,0,.07);s.bezierCurveTo(.03,.14,.14,.13,.14,.055);s.bezierCurveTo(.14,0,.07,-.06,0,-.12)}
  else if(kind==='stars'){for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?.055:.13;s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}}
  else if(kind==='petals'){s.moveTo(0,-.12);s.bezierCurveTo(.12,-.03,.08,.1,0,.12);s.bezierCurveTo(-.08,.1,-.12,-.03,0,-.12)}
- else if(kind==='snow')s.absarc(0,0,.055,0,6.3);else{s.moveTo(-.055,-.09);s.lineTo(.055,-.09);s.lineTo(.055,.09);s.lineTo(-.055,.09)}return new T3.ShapeGeometry(s,6)}
+ else if(kind==='snow'||kind==='gulal')s.absarc(0,0,kind==='snow'?.055:.085,0,6.3);else{s.moveTo(-.055,-.09);s.lineTo(.055,-.09);s.lineTo(.055,.09);s.lineTo(-.055,.09)}return new T3.ShapeGeometry(s,6)}
 function clearBits(){if(bitMesh){scene.remove(bitMesh);bitMesh.geometry.dispose();bitMesh.dispose();bitMesh=null}bits.live=0;bits.p=[]}
-function burst(rand=Math.random,always){clearBits();if(S.conf==='none'||calm&&!always)return;const p=pal(),k=S.conf,cs=(k==='snow'?['#ffffff',p.paper]:k==='petals'?[p.a,lt(p.a,.35),lt(p.a,.6)]:k==='hearts'?[p.a,p.b,lt(p.a,.4)]:k==='stars'?[p.b,p.paper,lt(p.b,.4)]:[p.a,p.b,p.c,p.paper]).map(col);
+function burst(rand=Math.random,always){clearBits();if(S.conf==='none'||calm&&!always)return;const p=pal(),k=S.conf,cs=(k==='snow'?['#ffffff',p.paper]:k==='petals'?[p.a,lt(p.a,.35),lt(p.a,.6)]:k==='hearts'?[p.a,p.b,lt(p.a,.4)]:k==='stars'?[p.b,p.paper,lt(p.b,.4)]:k==='tricolour'?[SAFFRON,'#ffffff',FLAG_GREEN]:k==='gulal'?[p.a,p.b,p.c,lt(p.a,.3)]:[p.a,p.b,p.c,p.paper]).map(col);
  bitMesh=new T3.InstancedMesh(shape(k),bitM,MAX);bitMesh.frustumCulled=false;const soft=k==='snow'||k==='petals';
  for(let i=0;i<MAX;i++){const a=rand()*6.28,v=1+rand()*3.2;bits.p.push(soft?{x:(rand()-.5)*9,y:6+rand()*9,z:-1+rand()*8,vx:0,vy:-.7-rand()*.6,vz:0}:{x:(rand()-.5)*2,y:1.2+rand(),z:1+rand()*2,vx:Math.cos(a)*v,vy:5+rand()*6.5,vz:Math.sin(a)*v+.6});Object.assign(bits.p[i],{r:rand()*6,s:(rand()-.5)*9,w:rand()*6,k:.8+rand()*.7,soft});bitMesh.setColorAt(i,cs[i%cs.length])}
  scene.add(bitMesh);bits.live=1}
@@ -171,6 +171,9 @@ function confetti(dt,t){if(!bits.live||!bitMesh)return;let alive=0;bits.p.forEac
   dum.position.set(b.x,b.y,b.z);b.rest?dum.rotation.set(-Math.PI/2,0,b.r):dum.rotation.set(b.r,b.w,b.r*.7);dum.scale.setScalar(Math.max(b.k,.0001));dum.updateMatrix();bitMesh.setMatrixAt(i,dum.matrix)});bitMesh.instanceMatrix.needsUpdate=true;if(!alive)bits.live=0}
 const puffG=new T3.CircleGeometry(.1,16);
 function puffs(dt){smoke=smoke.filter(s=>{s.l-=dt;s.m.position.y+=dt*.7;s.m.position.x+=Math.sin(s.l*5+s.o)*dt*.15;s.m.scale.addScalar(dt*1.3);s.m.material.opacity=Math.max(0,s.l*.4);if(s.l<=0){scene.remove(s.m);s.m.material.dispose();return false}wake(100);return true})}
+/* candles are blown out; diyas wait to be lit */
+const wick=()=>flames.length>0&&(theme().kindle?!lit:lit);
+function touch_(){if(!theme().kindle)return blow();lit=true;pose();chime();burst();wake(4000)}
 function blow(){lit=false;const v=new T3.Vector3();flames.forEach((f,i)=>{f.getWorldPosition(v);for(let k=0;k<3;k++){const m=new T3.Mesh(puffG,new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.4,depthWrite:false}));m.position.set(v.x,v.y+.1+k*.12,v.z+.05);scene.add(m);smoke.push({m,l:1.1+k*.25,o:i+k})}});pose();chime();burst();wake(4000)}
 
 /* ================= music box ================= */
@@ -182,7 +185,7 @@ function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;
 function ping(f,t,v=.3,out=bus,ac=out.context){for(const[m,g,d]of[[1,1,1.5],[2.0,.32,.8],[4.1,.14,.3]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*g,t+.006);e.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(e).connect(out);o.start(t);o.stop(t+d+.05)}}
 let song=null;
 /* the Indian tunes are recordings in music/, fetched when wanted */
-const TAPES=['desi','shehnai','sitar','santoor','dhol','bansuri'],tapes={},HOME=new URL('.',document.currentScript.src).href;
+const TAPES=['desi','shehnai','sitar','santoor','dhol','bansuri','auld','parade','holi','rubab','deepavali','jingle'],tapes={},HOME=new URL('.',document.currentScript.src).href;
 const tape=id=>tapes[id]||(tapes[id]=fetch(HOME+'music/'+id+'.mp3').then(r=>{if(!r.ok)throw Error('load');return r.arrayBuffer()}).catch(e=>{delete tapes[id];throw e}));
 const reel=async id=>{const t=await tape(id);if(t instanceof AudioBuffer)return t;const b=await new Promise((r,j)=>ac.decodeAudioData(t.slice(0),r,j));tapes[id]=Promise.resolve(b);return b};
 function hush(){if(song){const s=song;song=null;try{s.gain.setTargetAtTime(0,ac.currentTime,.08)}catch{}setTimeout(()=>s.disconnect(),600)}}
@@ -199,18 +202,18 @@ const up=e=>{if(!pts.delete(e.pointerId)||!g0)return;const tapd=e.type==='pointe
 gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
 gl.addEventListener('wheel',e=>{e.preventDefault();st.zoom=cl(st.zoom*Math.exp(-e.deltaY*.0015),.7,3.2);wake()},{passive:false});
 gl.addEventListener('keydown',e=>{const k=e.key;if(k==='Enter'||k===' '){e.preventDefault();hit()}else if(k==='ArrowLeft'||k==='ArrowRight'){st.yaw=cl(st.yaw+(k==='ArrowLeft'?-.15:.15),-1.15,1.3);wake()}});
-function hit(){if(film||tweens.some(t=>t.key==='open'||t.key==='env'))return;if(mode==='play')return next();if(st.open>.9&&lit&&st.view==='open')return blow();if(st.open>.5&&st.view==='letter')return view('open');view(st.open>.5?'cover':'open')}
+function hit(){if(film||tweens.some(t=>t.key==='open'||t.key==='env'))return;if(mode==='play')return next();if(st.open>.9&&wick()&&st.view==='open')return touch_();if(st.open>.5&&st.view==='letter')return view('open');view(st.open>.5?'cover':'open')}
 
 /* ================= playing the card ================= */
 let stage=0,guest=false;
 const hint=(t,acts=[])=>{$('hint').textContent=t;$('acts').replaceChildren(...acts.map(([l,f,hot])=>{const b=document.createElement('button');b.type='button';b.textContent=l;if(hot)b.className='hot';b.onclick=f;return b}))};
 const leave=()=>guest?[]:[['Back to editing',stop]];
-function play(){mode='play';if(TAPES.includes(S.tune))tape(S.tune).catch(()=>{});document.body.classList.add('playing');$('play').hidden=false;hush();clearBits();tweens=[];st.open=0;st.env=0;st.view='env';st.yaw=st.pitch=0;st.zoom=1;lit=!!flames.length;stage=0;pose();size();hint('Tap the envelope to open it',leave());}
+function play(){mode='play';if(TAPES.includes(S.tune))tape(S.tune).catch(()=>{});document.body.classList.add('playing');$('play').hidden=false;hush();clearBits();tweens=[];st.open=0;st.env=0;st.view='env';st.yaw=st.pitch=0;st.zoom=1;lit=!!flames.length&&!theme().kindle;stage=0;pose();size();hint('Tap the envelope to open it',leave());}
 async function next(){if(stage===0){stage=1;audio();hint('');tween('env',1,3000);setTimeout(()=>{if(mode==='play'&&!film)st.view='cover',wake()},calm?0:1900);await new Promise(r=>setTimeout(r,calm?20:3050));if(mode==='play'&&stage===1&&!film)hint('Now tap the card',leave())}
  else if(stage===1&&st.env>=1){stage=2;hint('');sing();view('open');setTimeout(()=>{if(stage===2)burst()},calm?0:1250);await new Promise(r=>setTimeout(r,calm?20:2400));if(mode==='play'&&stage===2&&!film)inside()}
- else if(stage===2){if(lit&&st.view==='open'){blow();inside()}else flip()}}
+ else if(stage===2){if(wick()&&st.view==='open'){touch_();inside()}else flip()}}
 const flip=()=>{view(st.view==='letter'?'open':'letter');inside()};
-const inside=()=>hint(lit&&st.view==='open'?theme().sweet?`Tap the ${theme().sweet} to blow out the candle`:'Tap the cake to blow out the candles':'',[[st.view==='letter'?'See the pop-up':'Read the letter',flip,1],['Play again',play],...leave()]);
+const inside=()=>hint(wick()&&st.view==='open'?theme().kindle?`Tap the ${theme().kindle} to light them`:theme().sweet?`Tap the ${theme().sweet} to blow out the candle`:'Tap the cake to blow out the candles':'',[[st.view==='letter'?'See the pop-up':'Read the letter',flip,1],['Play again',play],...leave()]);
 /* the maker provides sync(); receivers never get a way to call stop() */
 function stop(){mode='edit';hush();document.body.classList.remove('playing');$('play').hidden=true;st.env=1;clearBits();lit=!!flames.length;tweens=[];pose();size();sync();view('open')}
 

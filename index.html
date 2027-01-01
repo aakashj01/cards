@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Card maker</title>
-<meta name="description" content="Make a 3D pop-up card for a birthday or anniversary.">
+<meta name="description" content="Make a 3D pop-up card for birthdays, anniversaries and festivals.">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Card maker">
 <meta property="og:description" content="Make a 3D pop-up card.">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Cards">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Shrikhand&family=Chango&family=Pacifico&family=Great+Vibes&family=Abril+Fatface&family=Limelight&family=Fredoka:wght@600&family=Caveat+Brush&family=Bungee&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Caveat:wght@600&family=Kalam&family=Patrick+Hand&family=Homemade+Apple&family=Nunito:wght@600&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="app">
@@ -33,7 +33,7 @@
  <section id="sheet" aria-label="Card editor">
   <div id="tabs" role="tablist"></div>
   <div class="panel" id="p-theme" role="tabpanel">
-   <div class="seg" id="occ" role="group" aria-label="Occasion"><button type="button" data-o="b">Birthday</button><button type="button" data-o="a">Anniversary</button></div>
+   <div class="row" id="occ" role="group" aria-label="Occasion"></div>
    <h2>Theme</h2><div class="row" id="themes"></div>
    <h2>Cover layout</h2><div class="row" id="covers"></div>
   </div>
@@ -60,7 +60,7 @@
    <div class="head"><label for="title">Front of the card</label><button type="button" class="more" data-more="title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4.5V11h-6.5"/></svg>More</button></div><div class="fld"><input id="title" maxlength="44" autocomplete="off" enterkeyhint="done"></div><div class="row ideas" id="i-title"></div>
    <div class="head"><label for="inside">Inside headline</label><button type="button" class="more" data-more="inside"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4.5V11h-6.5"/></svg>More</button></div><div class="fld"><input id="inside" maxlength="40" autocomplete="off" enterkeyhint="done"></div><div class="row ideas" id="i-inside"></div>
    <div class="two"><label class="fld">Greeting<input id="greet" maxlength="20" autocomplete="off" enterkeyhint="done"></label><label class="fld">Sign-off<input id="sign" maxlength="30" autocomplete="off" enterkeyhint="done"></label></div>
-   <label class="fld"><span id="num-l">Age</span> (optional)<input id="num" maxlength="3" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done"></label>
+   <label class="fld" id="num-f"><span id="num-l">Age</span> (optional)<input id="num" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done"></label>
   </div>
   <div class="panel" id="p-style" role="tabpanel" hidden>
    <h2>Headline lettering</h2><div class="row" id="tf"></div>
@@ -99,13 +99,15 @@
  </section>
 </div>
 <script src="three.min.js"></script>
-<script src="art.js?v=5"></script>
-<script src="desi.js?v=5"></script>
-<script src="card.js?v=5"></script>
-<script src="film.js?v=5"></script>
-<script src="studio.js?v=5"></script>
-<script src="words.js?v=5"></script>
-<script src="palette.js?v=5"></script>
-<script src="editor.js?v=5"></script>
+<script src="art.js?v=6"></script>
+<script src="desi.js?v=6"></script>
+<script src="festive.js?v=6"></script>
+<script src="card.js?v=6"></script>
+<script src="film.js?v=6"></script>
+<script src="studio.js?v=6"></script>
+<script src="words.js?v=6"></script>
+<script src="festive-words.js?v=6"></script>
+<script src="palette.js?v=6"></script>
+<script src="editor.js?v=6"></script>
 </body>
 </html>

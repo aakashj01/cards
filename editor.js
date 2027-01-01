@@ -13,23 +13,27 @@ function thumb(draw){const[c,g]=cv(5,7,36.8);draw(g);return c}
 function reveal(row,el){if(el)row.scrollLeft=Math.max(0,el.offsetLeft-row.clientWidth/2+el.clientWidth/2)}
 /* themes made for two stay out of Birthday; classic and Indian ones take turns so neither hides at the end */
 const FOR_TWO=['hearts','city','arch','mandap','elephants','chai','scooter'];
-const themesFor=o=>[o,o==='b'?'a':'b'].flatMap(w=>{const l=THEMES.filter(t=>t.for===w&&(o==='a'||!FOR_TWO.includes(t.id))),A=l.filter(t=>!t.desi),B=l.filter(t=>t.desi);return Array.from({length:Math.max(A.length,B.length)},(_,i)=>[A[i],B[i]]).flat().filter(Boolean)});
-const TUNE_ORDER=['bday','desi','shehnai','sitar','santoor','dhol','bansuri','canon','march','joy','elise','none'].map(k=>TUNE.find(q=>q[0]===k));
+const themesFor=o=>occ(o).also?[...THEMES.filter(t=>t.for===o),...occ(o).also.map(id=>THEMES.find(t=>t.id===id))]:[o,o==='b'?'a':'b'].flatMap(w=>{const l=THEMES.filter(t=>t.for===w&&(o==='a'||!FOR_TWO.includes(t.id))),A=l.filter(t=>!t.desi),B=l.filter(t=>t.desi);return Array.from({length:Math.max(A.length,B.length)},(_,i)=>[A[i],B[i]]).flat().filter(Boolean)});
+const TUNE_ORDER=['bday','desi','shehnai','sitar','santoor','dhol','bansuri','holi','deepavali','rubab','parade','canon','march','joy','elise','auld','jingle','none'].map(k=>TUNE.find(q=>q[0]===k));
+/* a festival's own colours and tune come first in their rows */
+const first=(list,hit)=>occ(S.o).also?[...list.filter(hit),...list.filter(q=>!hit(q))]:list;
+const palOf=o=>PALETTES.findIndex(q=>q.name===occ(o).pal);
+$('occ').replaceChildren(...OCC.map(([k,q])=>{const b=btn('chip',false,()=>occasion(k));b.dataset.o=k;b.textContent=q.name;return b}));
 function sync(){const p=pal();
  document.querySelectorAll('#occ button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===S.o));
  {const r=$('themes'),x=r.scrollLeft,list=themesFor(S.o);
  r.replaceChildren(...list.map(t=>{const b=btn('pick',t.id===S.theme,()=>{change({theme:t.id});if(st.view!=='open')view('open');sync()});b.append(thumb(g=>{const bg=ground(t,p);paint(g,p,-2.5,0,5,7,bg);rays(g,0,3.5,soft(p,bg,t.dark?.08:.28),22);at(g,0,3.5,1.25,0,()=>t.motif(g,p))}),t.name);return b}));r.scrollLeft=x}
  const cx=$('covers').scrollLeft;$('covers').replaceChildren(...COVERS.map(c=>{const b=btn('pick',c.id===S.cover,()=>{change({cover:c.id},'text');view('cover');sync()});b.append(thumb(g=>drawCover(g,theme(),p,c)),c.name);return b}));$('covers').scrollLeft=cx;
- $('pals').replaceChildren(...PALETTES.map((q,i)=>{const b=btn('pal',i===S.pal&&!S.cols,()=>{change({pal:i,cols:null,...FLAT});sync()});const s=document.createElement('span');for(const k of['sky','a','b','c','d']){const e=document.createElement('i');e.style.background=q[k];s.append(e)}b.append(s,q.name);return b}));
+ $('pals').replaceChildren(...first(PALETTES.map((q,i)=>[q,i]),e=>e[1]===palOf(S.o)).map(([q,i])=>{const b=btn('pal',i===S.pal&&!S.cols,()=>{change({pal:i,cols:null,...FLAT});sync()});const s=document.createElement('span');for(const k of['sky','a','b','c','d']){const e=document.createElement('i');e.style.background=q[k];s.append(e)}b.append(s,q.name);return b}));
  $('cols').replaceChildren(...ROLES.map(([k,l],i)=>{const w=document.createElement('label'),n=document.createElement('input');n.type='color';n.id='c-'+k;n.value=p[k];n.oninput=()=>{const c=S.cols?[...S.cols]:ROLES.map(()=>'');c[i]=n.value;change({cols:c})};n.onchange=sync;w.append(n,l);return w}));
  const row=(id,arr,key,val,fn)=>{const r=$(id),x=r.scrollLeft;r.replaceChildren(...arr.map((q,i)=>{const v=val(q,i),b=btn('chip',S[key]===v,()=>{change({[key]:v},'text');fn?.(v);sync()});b.textContent=q[1];if(key==='tf'||key==='mf'){b.classList.add('f');b.style.fontFamily=`"${q[0]}"`;b.style.fontWeight=q[2]===600?600:400}return b}));r.scrollLeft=x};
- row('tf',TF,'tf',(q,i)=>i,()=>{fonts();if(S.num)change({});if(st.view==='letter')view('open')});row('mf',MF,'mf',(q,i)=>i,()=>{fonts();view('letter')});row('foil',FOIL,'foil',q=>q[0]);row('conf',CONF,'conf',q=>q[0],()=>{if(st.open<1)view('open');burst()});row('light',LIGHT,'light',q=>q[0],lights);row('tune',TUNE_ORDER,'tune',q=>q[0],v=>v==='none'?hush():sing(v));
- for(const k of['to','from','title','inside','msg','greet','sign','num'])if($(k).value!==S[k])$(k).value=S[k];$('num-l').textContent=S.o==='a'?'Years together':'Age';
+ row('tf',TF,'tf',(q,i)=>i,()=>{fonts();if(S.num)change({});if(st.view==='letter')view('open')});row('mf',MF,'mf',(q,i)=>i,()=>{fonts();view('letter')});row('foil',FOIL,'foil',q=>q[0]);row('conf',CONF,'conf',q=>q[0],()=>{if(st.open<1)view('open');burst()});row('light',LIGHT,'light',q=>q[0],lights);row('tune',first(TUNE_ORDER,q=>q[0]===occ(S.o).tune),'tune',q=>q[0],v=>v==='none'?hush():sing(v));
+ for(const k of['to','from','title','inside','msg','greet','sign','num'])if($(k).value!==S[k])$(k).value=S[k];$('num-f').hidden=!occ(S.o).num;$('num-l').textContent=occ(S.o).num||'';
  words();colours(p);
  if(tab==='send')$('link').value=$('try').href=cardURL()}
 /* ---- the message writer ---- */
-let ask={b:{who:'friend',tone:'warm'},a:{who:'couple',tone:'warm'},made:''};
-try{const q=JSON.parse(localStorage.getItem('popup-ask'));for(const o of'ba')if(q?.[o]&&WHO[o].some(w=>w[0]===q[o].who))ask[o]={who:q[o].who,tone:tonesFor(o,q[o].who).includes(q[o].tone)?q[o].tone:'warm'};if(typeof q?.made==='string')ask.made=q.made}catch{}
+let ask={made:''};for(const[o]of OCC)ask[o]={who:o==='b'?'friend':o==='a'?'couple':WHO[o][0][0],tone:'warm'};
+try{const q=JSON.parse(localStorage.getItem('popup-ask'));for(const[o]of OCC)if(q?.[o]&&WHO[o].some(w=>w[0]===q[o].who))ask[o]={who:q[o].who,tone:tonesFor(o,q[o].who).includes(q[o].tone)?q[o].tone:'warm'};if(typeof q?.made==='string')ask.made=q.made}catch{}
 const keepAsk=()=>{try{localStorage.setItem('popup-ask',JSON.stringify(ask))}catch{}};
 const shown={o:''},decks={};
 /* the next n suggestions from a shuffled pile; the pile is refilled only once it is used up */
@@ -62,17 +66,20 @@ function colours(p){if(wheel.from!==p.a){[wheel.h,wheel.s,wheel.v]=toHsv(p.a);wh
  document.querySelectorAll('#side button').forEach(b=>b.onclick=()=>{side=b.dataset.s;sync()})}
 const FOCUS={to:'cover',from:'letter',title:'cover',inside:'open',msg:'letter',greet:'letter',sign:'letter',num:'open'};
 for(const k in FOCUS){$(k).addEventListener('focus',()=>{if(st.view!==FOCUS[k])view(FOCUS[k])});$(k).addEventListener('input',()=>{if(k==='num')$(k).value=$(k).value.replace(/\D/g,'');change({[k]:$(k).value},k==='num'?'build':'text')});$(k).addEventListener('change',sync);if(k!=='msg')$(k).addEventListener('keydown',e=>{if(e.key==='Enter')$(k).blur()})}
-document.querySelectorAll('#occ button').forEach(b=>b.onclick=()=>{const o=b.dataset.o,old=S.o;if(o===old)return;const n={o};
- for(const k of['title','inside'])if(HEADS[old][k].includes(S[k]))n[k]=HEADS[o][k][0];if(S.msg===ask.made||S.msg===def().msg)n.msg=ask.made=messages(o,ask[o].who,ask[o].tone)[0];if(S.sign===NAMES[old].sign)n.sign=NAMES[o].sign;
- if(S.tune===(S.o==='b'?'bday':'canon'))n.tune=o==='b'?'bday':'canon';if(S.tune==='desi'&&o==='a')n.tune='shehnai';if(S.conf===(S.o==='b'?'confetti':'hearts'))n.conf=o==='b'?'confetti':'hearts';if(theme().for!==o)n.theme=o==='a'?'hearts':'cake';if(S.pal===0&&!S.cols&&o==='a')n.pal=5;else if(S.pal===5&&!S.cols&&o==='b')n.pal=0;
- change(n);shown.o='';view('open');sync();$('themes').scrollLeft=0});
+/* Switching occasion swaps only what still has the old occasion's usual look or words; anything you chose yourself stays. */
+function occasion(o){const old=S.o;if(o===old)return;const A=occ(old),Z=occ(o),n={o};
+ for(const k of['title','inside'])if(HEADS[old][k].includes(S[k])||S[k]===def()[k])n[k]=HEADS[o][k][0];if(S.msg===ask.made||S.msg===def().msg)n.msg=ask.made=messages(o,ask[o].who,ask[o].tone)[0];if(S.sign===A.sign)n.sign=Z.sign;
+ if(S.tune===A.tune)n.tune=Z.tune;if(S.tune==='desi'&&o!=='b')n.tune=o==='a'?'shehnai':Z.tune;if(S.conf===A.conf)n.conf=Z.conf;
+ if(theme().for!==o)n.theme=Z.theme;if(S.pal===palOf(old)&&!S.cols)n.pal=palOf(o);
+ if(o==='ny')n.num=String(NEXT_NY);else if(!Z.num||!A.num||old==='ny')n.num='';
+ keepAsk();change(n);shown.o='';view('open');sync();$('themes').scrollLeft=$('tune').scrollLeft=0;reveal($('occ'),$('occ').querySelector('[aria-pressed=true]'))}
 document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 const any=n=>Math.floor(Math.random()*n);
 /* "New ..." redraws only what the open tab is about. Each pick comes from a shuffled pile, so nothing repeats until the pile runs out. */
 const piles={};
 function draw_(key,list,not){let p=piles[key];if(!p?.length){p=piles[key]=[...list];for(let i=p.length;i>1;){const j=any(i--);[p[i],p[j]]=[p[j],p[i]]}}const i=p.findIndex(x=>x!==not);return i<0?p.pop():p.splice(i,1)[0]}
 const FRESH={
- theme:['New theme',()=>{change({theme:draw_('theme'+S.o,THEMES.filter(t=>t.for===S.o).map(t=>t.id),S.theme),cover:draw_('cover',COVERS.map(c=>c.id),S.cover)})}],
+ theme:['New theme',()=>{change({theme:draw_('theme'+S.o,(occ(S.o).also?themesFor(S.o):THEMES.filter(t=>t.for===S.o)).map(t=>t.id),S.theme),cover:draw_('cover',COVERS.map(c=>c.id),S.cover)})}],
  colour:['New colours',()=>change({pal:draw_('pal',PALETTES.map((_,i)=>i),S.pal),cols:null,...FLAT})],
  words:['New words',()=>{const n={title:deal('title',1,S.title)[0],inside:deal('inside',1,S.inside)[0],msg:deal('msg',1,S.msg)[0]};ask.made=n.msg;keepAsk();change(n,'text')}],
  style:['New style',()=>{change({tf:draw_('tf',TF.map((_,i)=>i),S.tf),mf:draw_('mf',MF.map((_,i)=>i),S.mf),foil:draw_('foil',FOIL.map(q=>q[0]),S.foil),conf:draw_('conf',CONF.slice(0,5).map(q=>q[0]),S.conf)})}]};

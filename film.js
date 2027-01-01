@@ -1,7 +1,7 @@
 /* Pictures and videos. A video is drawn one frame at a time on its own clock and then joined,
    so it comes out smooth however slow the phone is, and every theme gets the same timing. */
 const say=t=>{$('msg-status').textContent=t};
-const fname=x=>`${S.o==='a'?'anniversary':'birthday'}-card${S.to.trim()?'-for-'+S.to.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,''):''}.${x}`;
+const fname=x=>`${occ(S.o).file}-card${S.to.trim()?'-for-'+S.to.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,''):''}.${x}`;
 async function deliver(blob,name){const file=new File([blob],name,{type:blob.type});
  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return'Shared.'}catch(e){if(e.name==='AbortError')return''}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return'Saved to your downloads.'}
